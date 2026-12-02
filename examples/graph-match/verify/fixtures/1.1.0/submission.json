@@ -1,0 +1,144 @@
+{
+  "score": 10,
+  "maxScore": 10,
+  "artifacts": {
+    "version": "1.0",
+    "title": "Graph Match: Transformations",
+    "settings": {
+      "tolerance": 0.1,
+      "maxChecks": 3,
+      "allowHints": true,
+      "showEquation": true
+    },
+    "points": 10,
+    "maxPoints": 10,
+    "percent": 100,
+    "challenges": [
+      {
+        "parent": "quadratic",
+        "target": {
+          "a": 1,
+          "h": 3,
+          "k": -2
+        },
+        "unlocked": [
+          "h",
+          "k"
+        ],
+        "final": {
+          "a": 1,
+          "h": 3,
+          "k": -2
+        },
+        "status": "matched",
+        "matched": true,
+        "hintUsed": false,
+        "checks": 1,
+        "points": 2,
+        "targetEquation": "y = (x − 3)² − 2",
+        "studentEquation": "y = (x − 3)² − 2"
+      },
+      {
+        "parent": "abs",
+        "target": {
+          "a": 2,
+          "h": -1,
+          "k": -3
+        },
+        "unlocked": [
+          "a",
+          "h",
+          "k"
+        ],
+        "final": {
+          "a": 2,
+          "h": -1,
+          "k": -3
+        },
+        "status": "matched",
+        "matched": true,
+        "hintUsed": false,
+        "checks": 1,
+        "points": 2,
+        "targetEquation": "y = 2|x + 1| − 3",
+        "studentEquation": "y = 2|x + 1| − 3"
+      },
+      {
+        "parent": "sqrt",
+        "target": {
+          "a": -2,
+          "h": -4,
+          "k": 3
+        },
+        "unlocked": [
+          "a",
+          "h",
+          "k"
+        ],
+        "final": {
+          "a": -2,
+          "h": -4,
+          "k": 3
+        },
+        "status": "matched",
+        "matched": true,
+        "hintUsed": false,
+        "checks": 1,
+        "points": 2,
+        "targetEquation": "y = −2√(x + 4) + 3",
+        "studentEquation": "y = −2√(x + 4) + 3"
+      },
+      {
+        "parent": "cubic",
+        "target": {
+          "a": 0.5,
+          "h": 1,
+          "k": -2
+        },
+        "unlocked": [
+          "a",
+          "h",
+          "k"
+        ],
+        "final": {
+          "a": 0.5,
+          "h": 1,
+          "k": -2
+        },
+        "status": "matched",
+        "matched": true,
+        "hintUsed": false,
+        "checks": 1,
+        "points": 2,
+        "targetEquation": "y = 0.5(x − 1)³ − 2",
+        "studentEquation": "y = 0.5(x − 1)³ − 2"
+      },
+      {
+        "parent": "sine",
+        "target": {
+          "a": -2,
+          "h": 1,
+          "k": 1
+        },
+        "unlocked": [
+          "a",
+          "h",
+          "k"
+        ],
+        "final": {
+          "a": -2,
+          "h": 1,
+          "k": 1
+        },
+        "status": "matched",
+        "matched": true,
+        "hintUsed": false,
+        "checks": 1,
+        "points": 2,
+        "targetEquation": "y = −2 sin(x − 1) + 1",
+        "studentEquation": "y = −2 sin(x − 1) + 1"
+      }
+    ]
+  },
+  "comment": "Graph Match: 10/10 points (5 of 5 graphs matched)"
+}

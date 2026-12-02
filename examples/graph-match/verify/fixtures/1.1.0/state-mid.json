@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "sig": "quadratic:1,3,-2:hk|abs:2,-1,-3:ahk|sqrt:-2,-4,3:ahk|cubic:0.5,1,-2:ahk|sine:-2,1,1:ahk",
+  "phase": "play",
+  "idx": 1,
+  "items": [
+    {
+      "a": 1,
+      "h": 3,
+      "k": -2,
+      "checks": 1,
+      "hint": false,
+      "status": "matched",
+      "points": 2,
+      "lastMsg": ""
+    },
+    {
+      "a": 2,
+      "h": -1,
+      "k": -3,
+      "checks": 0,
+      "hint": false,
+      "status": "open",
+      "points": 0,
+      "lastMsg": ""
+    },
+    {
+      "a": 1,
+      "h": 0,
+      "k": 0,
+      "checks": 0,
+      "hint": false,
+      "status": "open",
+      "points": 0
+    },
+    {
+      "a": 1,
+      "h": 0,
+      "k": 0,
+      "checks": 0,
+      "hint": false,
+      "status": "open",
+      "points": 0
+    },
+    {
+      "a": 1,
+      "h": 0,
+      "k": 0,
+      "checks": 0,
+      "hint": false,
+      "status": "open",
+      "points": 0
+    }
+  ],
+  "submitted": false,
+  "submitNote": ""
+}

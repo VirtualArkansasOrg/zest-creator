@@ -1,0 +1,96 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). Shown at VLLA 2026.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "preview": {
+    "banner": "#previewBar"
+  },
+  "ready": "#primaryBtn",
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null
+    },
+    {
+      "name": "three-targets",
+      "params": {
+        "targets": "30, 40, 20",
+        "launchSpeed": 25,
+        "showGuide": true
+      },
+      "expectText": [
+        "30.0 m",
+        "25 m/s"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "all-hits",
+      "script": "paths/rounds.js",
+      "options": {
+        "practice": true
+      },
+      "expect": {
+        "score": 5,
+        "maxScore": 5,
+        "artifacts": {
+          "hits": 5,
+          "total": 5
+        }
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "miss-round-3",
+      "script": "paths/rounds.js",
+      "options": {
+        "miss": 3
+      },
+      "expect": {
+        "score": 4,
+        "maxScore": 5,
+        "artifacts": {
+          "rounds.2.hit": false,
+          "rounds.1.hit": true,
+          "rounds.3.hit": true
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "locked",
+      "path": "all-hits",
+      "at": "locked"
+    },
+    {
+      "name": "landed",
+      "path": "all-hits",
+      "at": "landed"
+    },
+    {
+      "name": "results",
+      "path": "all-hits",
+      "at": "results"
+    }
+  ],
+  "review": {
+    "banner": "#sample",
+    "expectText": [
+      "Jordan Learner"
+    ]
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). The zest is the unedited output of a recorded /zest-new run (VLLA 2026); it has no preview mode.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "ready": "#launch-btn",
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null
+    },
+    {
+      "name": "far-target",
+      "params": {
+        "targetDistance": 60,
+        "launchSpeed": 30
+      },
+      "expectText": [
+        "60"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "first-launch-hits",
+      "script": "paths/launch.js",
+      "expect": {
+        "score": 100,
+        "maxScore": 100,
+        "artifacts": {
+          "firstHitAttempt": 1
+        }
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "as-recorded",
+      "script": "paths/launch.js",
+      "options": {
+        "angles": [
+          30,
+          22.4
+        ]
+      },
+      "expect": {
+        "score": 80,
+        "artifacts": {
+          "firstHitAttempt": 2,
+          "attempts.0.hit": false
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "hit",
+      "path": "first-launch-hits",
+      "at": "hit"
+    },
+    {
+      "name": "submitted",
+      "path": "first-launch-hits",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "expectText": [
+      "Jordan Learner"
+    ]
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

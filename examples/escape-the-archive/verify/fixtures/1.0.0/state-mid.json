@@ -1,0 +1,68 @@
+{
+  "v": 1,
+  "started": true,
+  "elapsed": 5011,
+  "current": "l2",
+  "locks": {
+    "l1": {
+      "open": true,
+      "wrong": [
+        {
+          "value": "1863",
+          "at": 1000
+        }
+      ],
+      "hint": false,
+      "openedAt": 2000,
+      "active": 2000,
+      "entry": "1776",
+      "input": [
+        1,
+        7,
+        7,
+        6
+      ]
+    },
+    "l2": {
+      "open": false,
+      "wrong": [],
+      "hint": false,
+      "openedAt": null,
+      "active": 1011,
+      "entry": null,
+      "input": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0
+      ]
+    },
+    "l3": {
+      "open": false,
+      "wrong": [],
+      "hint": false,
+      "openedAt": null,
+      "active": 0,
+      "entry": null,
+      "input": null
+    },
+    "l4": {
+      "open": false,
+      "wrong": [],
+      "hint": false,
+      "openedAt": null,
+      "active": 0,
+      "entry": null,
+      "input": []
+    }
+  },
+  "finished": false,
+  "escaped": false,
+  "timedOut": false,
+  "submitted": false,
+  "agsStatus": null,
+  "finishedAt": null
+}

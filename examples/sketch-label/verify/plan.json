@@ -1,0 +1,90 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). Shown at VLLA 2026. Teacher-graded: no score; the expectations are on the artifacts.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "preview": {
+    "banner": "#preview-banner"
+  },
+  "ready": "#board",
+  "restore": {
+    "ignore": [
+      "#lb-input"
+    ]
+  },
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null
+    },
+    {
+      "name": "animal-cell-question",
+      "params": {
+        "parts": "nucleus, cell membrane",
+        "question": "What does the nucleus do?"
+      },
+      "expectText": [
+        "What does the nucleus do?"
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "label-all",
+      "script": "paths/label-all.js",
+      "expect": {
+        "artifacts": {
+          "partsLabelled.length": 6
+        }
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "skip-vacuole",
+      "script": "paths/label-all.js",
+      "options": {
+        "skip": "vacuole"
+      },
+      "expect": {
+        "artifacts": {
+          "partsLabelled.length": 5
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "labelling",
+      "path": "label-all",
+      "at": "labelling"
+    },
+    {
+      "name": "labelled",
+      "path": "label-all",
+      "at": "labelled"
+    },
+    {
+      "name": "submitted",
+      "path": "label-all",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "banner": "#preview-banner",
+    "expectText": [
+      "Jordan Learner",
+      "photosynthesis"
+    ]
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

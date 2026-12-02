@@ -1,0 +1,8 @@
+{
+  "name": "Label the Plant Cell",
+  "version": "1.0.0",
+  "capturedAt": "2026-12-02T17:54:32.459Z",
+  "source": "examples/sketch-label",
+  "bridge": "zest-server 1.6.0, commit 1759142, bridge 3.2.1.",
+  "note": "Made by zest-verify --capture-fixtures with the harness's made-up student. Not packaged (verify/ is a development folder)."
+}
