@@ -1,0 +1,29 @@
+{
+  "score": 100,
+  "maxScore": 100,
+  "artifacts": {
+    "answers": {
+      "q1": {
+        "selected": "b",
+        "correct": "b",
+        "isCorrect": true
+      },
+      "q2": {
+        "selected": "b",
+        "correct": "b",
+        "isCorrect": true
+      },
+      "q3": {
+        "selected": "c",
+        "correct": "c",
+        "isCorrect": true
+      }
+    },
+    "score": 3,
+    "total": 3,
+    "percentage": 100,
+    "completedAt": "2026-12-02T17:49:53.640Z",
+    "timeSpentMs": 0
+  },
+  "comment": "Scored 3/3 (100%)"
+}

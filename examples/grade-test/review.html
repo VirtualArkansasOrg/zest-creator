@@ -115,6 +115,12 @@
         debugEl.scrollTop = debugEl.scrollHeight;
       }
 
+      // Submitted values come from the student's browser: escape them before
+      // they go into HTML.
+      function esc(v) {
+        return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
       log('Review mode: ' + Zest.isReviewMode());
 
       Zest.onReady(function(ctx) {
@@ -130,7 +136,7 @@
         }
 
         var artifacts = submission.artifacts || {};
-        var pct = submission.score || 0;
+        var pct = Number(submission.score) || 0;
         var scoreClass = pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low';
 
         var html = '<div class="card">';
@@ -138,16 +144,16 @@
         html += '<div class="score-display">';
         html += '<div class="score-circle ' + scoreClass + '">' + pct + '%</div>';
         html += '<div class="score-details">';
-        html += '<p><strong>Raw Score:</strong> ' + (artifacts.score || '?') + ' / ' + (artifacts.total || '?') + '</p>';
-        html += '<p><strong>Submitted:</strong> ' + (submission.submittedAt ? new Date(submission.submittedAt).toLocaleString() : 'Unknown') + '</p>';
+        html += '<p><strong>Raw Score:</strong> ' + esc(artifacts.score || '?') + ' / ' + esc(artifacts.total || '?') + '</p>';
+        html += '<p><strong>Submitted:</strong> ' + (submission.submittedAt ? esc(new Date(submission.submittedAt).toLocaleString()) : 'Unknown') + '</p>';
         if (submission.userName) {
-          html += '<p><strong>Student:</strong> ' + submission.userName + '</p>';
+          html += '<p><strong>Student:</strong> ' + esc(submission.userName) + '</p>';
         }
         if (submission.comment) {
-          html += '<p><strong>Comment:</strong> ' + submission.comment + '</p>';
+          html += '<p><strong>Comment:</strong> ' + esc(submission.comment) + '</p>';
         }
         if (artifacts.completedAt) {
-          html += '<p><strong>Completed:</strong> ' + new Date(artifacts.completedAt).toLocaleString() + '</p>';
+          html += '<p><strong>Completed:</strong> ' + esc(new Date(artifacts.completedAt).toLocaleString()) + '</p>';
         }
         html += '</div></div></div>';
 
@@ -171,9 +177,9 @@
 
             html += '<tr>';
             html += '<td>' + (i + 1) + '</td>';
-            html += '<td>' + qLabel + '</td>';
-            html += '<td>' + studentLabel + '</td>';
-            html += '<td>' + correctLabel + '</td>';
+            html += '<td>' + esc(qLabel) + '</td>';
+            html += '<td>' + esc(studentLabel) + '</td>';
+            html += '<td>' + esc(correctLabel) + '</td>';
             html += '<td class="' + resultClass + '">' + resultText + '</td>';
             html += '</tr>';
           }

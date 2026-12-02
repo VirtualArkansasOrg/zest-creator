@@ -1,0 +1,53 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). The lab predates preview mode, so there is no banner to check. Teacher-graded: no score is expected.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "ready": "#phase-1",
+  "paths": [
+    {
+      "name": "complete",
+      "script": "paths/complete.js",
+      "expect": {
+        "artifacts": {
+          "independentVariable": "sunlight",
+          "trialA.conditions.sunlight": "medium",
+          "trialB.conditions.sunlight": "high"
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "setup",
+      "path": "complete",
+      "at": "setup"
+    },
+    {
+      "name": "compare",
+      "path": "complete",
+      "at": "compare"
+    },
+    {
+      "name": "submitted",
+      "path": "complete",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "expectText": [
+      "more sunlight",
+      "Jordan Learner"
+    ]
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}
