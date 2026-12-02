@@ -6,6 +6,13 @@
 //   node scripts/zest-build.js --all                    every directory under contentDir
 //   node scripts/zest-build.js --json ...               machine-readable report
 //
+// Development files (DESIGN.md, NOTES.md, PROMPT.md, verify/, tests/, src/ and
+// package.json; build.js when src/ exists) are checked for nothing and left out.
+//
+// Release comparison (an update of a zest students may already have used):
+//   --baseline <folder | .zest | git ref>   compare with that earlier version
+//   (default: the last version of the folder in git with a different version)
+//   --no-baseline                           skip it
 // Exit code 0 = packaged (or valid), 1 = errors found, 2 = usage error.
 // No dependencies: the zip is written with zlib (deflate) directly.
 'use strict';
@@ -20,6 +27,15 @@ const PARAM_TYPES = ['text', 'select', 'number', 'boolean'];
 const SANDBOX_KEYS = ['allowScripts', 'allowSameOrigin', 'allowPopups', 'allowForms', 'allowModals', 'allowTopNavigation', 'allowPresentation', 'allowDownloads'];
 const BLOCKED_EXT = new Set(['.exe', '.msi', '.dll', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs', '.vbe', '.wsf', '.wsh', '.ps1', '.psm1', '.jar', '.war', '.ear', '.lnk', '.url', '.scf', '.app', '.dmg', '.pkg', '.elf', '.bin', '.run', '.deb', '.rpm']);
 const SKIP = [/(^|\/)\.(?!secure\/)[^/]*$/, /(^|\/)__MACOSX(\/|$)/, /(^|\/)node_modules(\/|$)/, /\.zest$/, /\.zip$/];
+// Files that help build and verify a zest but are not part of the package.
+// Matched against the path relative to the content directory.
+const DEV_FILES = [/^DESIGN\.md$/, /^NOTES\.md$/, /^PROMPT\.md$/, /^CANVAS-CHECKLIST\.md$/, /^(verify|tests|src)\//, /^package(-lock)?\.json$/];
+// Mirrors CONTROLLED_FEATURES in zest-server src/utils/html.js (1.6.0): the
+// iframe permissions the picker can grant.
+const PERMISSIONS = ['fullscreen', 'camera', 'microphone', 'geolocation', 'clipboard-write', 'encrypted-media', 'picture-in-picture', 'accelerometer', 'gyroscope'];
+function isDevFile(rel, hasSrc) {
+  return DEV_FILES.some(re => re.test(rel)) || (hasSrc && rel === 'build.js');
+}
 const MAX_FILE = 50 * 1024 * 1024;
 const MAX_TOTAL = 100 * 1024 * 1024;
 
@@ -59,7 +75,10 @@ function validate(dir, config) {
   const err = (m) => errors.push(m), warn = (m) => warnings.push(m), note = (m) => notes.push(m);
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return { errors: [`${dir} is not a directory`], warnings, notes, files: [] };
 
-  const files = walk(dir);
+  const all = walk(dir);
+  const hasSrc = fs.existsSync(path.join(dir, 'src')) && fs.statSync(path.join(dir, 'src')).isDirectory();
+  const files = all.filter(f => !isDevFile(f.rel, hasSrc));
+  const devFiles = all.filter(f => isDevFile(f.rel, hasSrc)).map(f => f.rel);
   const has = (rel) => files.some(f => f.rel === rel);
   const read = (rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
 
@@ -128,6 +147,12 @@ function validate(dir, config) {
         if (spec.sandbox.allowScripts === false || spec.sandbox.allowScripts === undefined) warn('sandbox.allowScripts is not true; the bridge will not run');
       }
     }
+    if (spec.permissions !== undefined) {
+      if (!Array.isArray(spec.permissions)) err('zest.json: permissions must be an array such as ["fullscreen"]');
+      else for (const p of spec.permissions) if (!PERMISSIONS.includes(p)) warn(`zest.json: permission "${p}" is not one the server can grant (${PERMISSIONS.join(', ')}); it will be ignored`);
+    }
+    if (!Array.isArray(spec.permissions) || !spec.permissions.includes('fullscreen')) note('fullscreen is not requested; add "permissions": ["fullscreen"] to zest.json if students should be able to fill the screen (useful on Chromebooks)');
+    if (spec.sandbox && spec.sandbox.allowPopups) note('sandbox.allowPopups lets the content open new windows and target="_blank" links; leave it off unless the content links out');
     if (spec.tags !== undefined && !Array.isArray(spec.tags)) err('zest.json: tags must be an array of strings');
     if (spec.allowedDomains !== undefined && !Array.isArray(spec.allowedDomains)) err('zest.json: allowedDomains must be an array of hostnames');
     if (!spec.name) warn('zest.json: name is missing; the upload form title will be used');
@@ -157,8 +182,89 @@ function validate(dir, config) {
   if (usesGrading && !has('review.html') && !(spec && spec.reviewFile)) warn('graded content has no review.html; SpeedGrader will show index.html instead of the student\'s work');
   if (usesState && !/Zest\.onSyncStatus\s*\(/.test(html.index)) note('state is saved but no sync indicator (Zest.onSyncStatus) is shown');
 
+  if (hasSrc) {
+    note('src/ found: the shipped HTML is built from it. Run its build script before packaging; this checker does not run it and checks only the built files');
+    const newest = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((m, e) => { const p = path.join(d, e.name); return Math.max(m, e.isDirectory() ? newest(p) : fs.statSync(p).mtimeMs); }, 0);
+    if (has('index.html') && newest(path.join(dir, 'src')) > fs.statSync(path.join(dir, 'index.html')).mtimeMs) warn('src/ has changes newer than index.html; rebuild before packaging');
+  }
+  if (devFiles.length) note(`left out of the package (development files): ${devFiles.length > 6 ? devFiles.slice(0, 6).join(', ') + ` and ${devFiles.length - 6} more` : devFiles.join(', ')}`);
   note(`grading: ${(spec && spec.grading) || (usesGrading ? 'inferred from code' : 'none')}; state persistence: ${usesState ? 'yes' : 'no'}; files: ${files.length}; size: ${(total / 1024).toFixed(0)} KB`);
-  return { errors, warnings, notes, files, spec };
+  return { errors, warnings, notes, files, spec, devFiles };
+}
+
+// --- release comparison ----------------------------------------------------
+// An update replaces the files of copies students have already used: saved
+// work, submissions and settings stay. So the new package must keep the same
+// name, bump its version and keep every key old data refers to.
+function semver(v) { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v || '')); return m ? [+m[1], +m[2], +m[3]] : null; }
+function semverCmp(a, b) { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+function packageHash(dir) {
+  const crypto = require('crypto');
+  const v = validate(dir, loadConfig());
+  const h = crypto.createHash('sha256');
+  for (const f of v.files.slice().sort((a, b) => a.rel < b.rel ? -1 : 1)) { if (f.symlink) continue; h.update(f.rel + '\0'); h.update(fs.readFileSync(f.abs)); }
+  return h.digest('hex');
+}
+function readJsonIn(dir, rel) { try { return JSON.parse(fs.readFileSync(path.join(dir, rel), 'utf8')); } catch { return null; } }
+function paramMap(spec) {
+  const out = {};
+  const list = spec && spec.parameters;
+  if (Array.isArray(list)) list.forEach(p => { if (p && p.key) out[p.key] = p; });
+  else if (list && typeof list === 'object') Object.assign(out, list);
+  return out;
+}
+function optionValues(p) { return (Array.isArray(p.options) ? p.options : []).map(o => (o && typeof o === 'object' ? String(o.value) : String(o))); }
+
+function compareRelease(dir, r, baselineArg) {
+  const src = require('./lib/package-source');
+  const spec = r.spec;
+  let base = null, label = '';
+  if (baselineArg) {
+    const m = src.materialize(baselineArg, dir);
+    base = m.dir; label = m.label;
+  } else {
+    // Default: the last version of this folder in git that differs from this one.
+    const hist = src.versionHistory(dir);
+    if (!hist.length) { r.notes.push('release comparison: no earlier version of this folder in git (a new zest, or pass --baseline <folder|.zest|git-ref>)'); return; }
+    const head = hist[0];
+    if (head.version === spec.version) {
+      const atHead = src.fromGit(head.commit, dir);
+      if (atHead && packageHash(atHead) !== packageHash(dir)) r.warnings.push(`files changed since the last commit but the version is still ${spec.version}; if ${spec.version} was uploaded anywhere, bump the version (patch for a fix, minor for an added feature)`);
+    }
+    const prev = hist.find(h => h.version !== spec.version);
+    if (!prev) { r.notes.push(`release comparison: git has only version ${spec.version} of this folder`); return; }
+    base = src.fromGit(prev.commit, dir); label = `git ${prev.commit.slice(0, 7)}`;
+  }
+  const old = readJsonIn(base, 'zest.json') || {};
+  const err = (m) => r.errors.push(m), warn = (m) => r.warnings.push(m), note = (m) => r.notes.push(m);
+  note(`release comparison with ${old.version || '?'} (${label})`);
+  if (packageHash(base) === packageHash(dir)) { note('release comparison: the package files are identical to the baseline'); return; }
+  if ((old.name || '') !== (spec.name || '')) err(`zest.json name changed from "${old.name}" to "${spec.name}". The picker finds the copies to update by name: a new name uploads a separate item and every existing placement keeps the old one. Keep the name`);
+  const nv = semver(spec.version), ov = semver(old.version);
+  if (!nv) err(`zest.json version "${spec.version}" is not x.y.z`);
+  else if (ov && semverCmp(nv, ov) <= 0) err(`version not bumped: ${spec.version} is not later than ${old.version}. Patch for a fix, minor for an added feature that keeps saved work and submissions readable, major only when saved data needs a migration (and it must still migrate)`);
+  else if (ov && nv[0] > ov[0]) note(`major version change (${old.version} -> ${spec.version}): DESIGN.md must describe the migration of saved work and how review.html shows old submissions`);
+  const op = paramMap(old), np = paramMap(spec);
+  for (const k of Object.keys(op)) {
+    if (!np[k]) { warn(`parameter "${k}" was removed; placements that set it keep the value but the new code ignores it. Keep keys; add new ones with defaults`); continue; }
+    if (op[k].type !== np[k].type) warn(`parameter "${k}" changed type ${op[k].type} -> ${np[k].type}; values already stored for placements are still the old type`);
+    if (op[k].type === 'select') { const gone = optionValues(op[k]).filter(v => !optionValues(np[k]).includes(v)); if (gone.length) warn(`parameter "${k}" lost option(s) ${gone.join(', ')}; a placement set to one of them must still work`); }
+    if (JSON.stringify(op[k].default) !== JSON.stringify(np[k].default)) note(`parameter "${k}" default changed ${JSON.stringify(op[k].default)} -> ${JSON.stringify(np[k].default)} (affects placements that never set it)`);
+  }
+  if ((old.grading || 'none') !== (spec.grading || 'none')) warn(`grading changed ${old.grading || 'none'} -> ${spec.grading || 'none'}; applies to new submissions only, old ones keep their grades. The server warns when the item already has submissions`);
+  const oak = old.answerKey ? readJsonIn(base, old.answerKey) : null, nak = spec.answerKey ? readJsonIn(dir, spec.answerKey) : null;
+  if (!old.answerKey && spec.answerKey) warn('an answer key was added; review.html must still show submissions made before it existed');
+  else if (old.answerKey && !spec.answerKey) warn('the answer key was removed; on replace the server keeps none, so review.html must not need it');
+  else if (JSON.stringify(oak) !== JSON.stringify(nak)) warn('the answer key changed; review.html shows old submissions against the new key, so record what the student was given in their artifacts');
+  for (const k of ['mainFile', 'reviewFile', 'editorFile', 'assessmentFile']) if ((old[k] || null) !== (spec[k] || null) && (old[k] || spec[k])) warn(`${k} changed ${old[k] || '(none)'} -> ${spec[k] || '(none)'}; links keep working (they go through the item), but check SpeedGrader and the editor after replacing`);
+  if (old.assessmentFile && spec.assessmentFile) {
+    const oa = readJsonIn(base, old.assessmentFile) || {}, na = readJsonIn(dir, spec.assessmentFile) || {};
+    const gone = Object.keys(oa).filter(k => !(k in na));
+    if (gone.length) warn(`${spec.assessmentFile} no longer has ${gone.join(', ')}; configs teachers saved with the editor still contain them and must still load`);
+  }
+  const perm = (x) => JSON.stringify((Array.isArray(x.permissions) ? x.permissions : []).slice().sort());
+  if (perm(old) !== perm(spec)) warn(`permissions changed ${perm(old)} -> ${perm(spec)}; on replace each copy keeps the permissions set in the picker, so tick them there`);
+  if (JSON.stringify(old.sandbox || null) !== JSON.stringify(spec.sandbox || null)) note('sandbox changed; on replace the server applies the new flags');
 }
 
 // --- minimal zip writer (deflate) ---------------------------------------
@@ -204,8 +310,11 @@ function writeZip(files, dir, outFile) {
 // --- cli -------------------------------------------------------------------
 function main() {
   const args = process.argv.slice(2);
+  const bi = args.indexOf('--baseline');
+  const baselineArg = bi === -1 ? null : args[bi + 1];
+  if (bi !== -1 && (!baselineArg || baselineArg.startsWith('--'))) { console.error('--baseline needs a folder, a .zest file or a git ref'); process.exit(2); }
   const flags = new Set(args.filter(a => a.startsWith('--')));
-  const targets = args.filter(a => !a.startsWith('--'));
+  const targets = args.filter((a, i) => !a.startsWith('--') && !(bi !== -1 && i === bi + 1));
   const config = loadConfig();
   const json = flags.has('--json');
   let dirs = targets.map(t => path.resolve(t));
@@ -219,6 +328,10 @@ function main() {
   for (const dir of dirs) {
     const name = path.basename(dir);
     const r = validate(dir, config);
+    if (!flags.has('--no-baseline') && r.spec) {
+      try { compareRelease(dir, r, baselineArg); }
+      catch (e) { (baselineArg ? r.errors : r.notes).push(`release comparison: ${e.message}`); }
+    }
     let out = null;
     if (r.errors.length === 0 && !flags.has('--check')) {
       out = path.join(ROOT, config.outDir, `${name}.zest`);
@@ -241,4 +354,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { validate, writeZip, loadConfig };
+module.exports = { validate, writeZip, loadConfig, isDevFile, PERMISSIONS, compareRelease };
