@@ -1,0 +1,24 @@
+{
+  "score": 100,
+  "maxScore": 100,
+  "artifacts": {
+    "target": 45,
+    "launchSpeed": 25,
+    "gravity": 9.8,
+    "tolerance": 2,
+    "maxAttempts": 3,
+    "referenceAngles": {
+      "low": 22.4,
+      "high": 67.6
+    },
+    "attempts": [
+      {
+        "angle": 22.4,
+        "range": 44.9,
+        "hit": true
+      }
+    ],
+    "firstHitAttempt": 1
+  },
+  "comment": "Hit the target on launch 1 of 3"
+}

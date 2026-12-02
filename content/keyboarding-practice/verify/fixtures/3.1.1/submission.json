@@ -1,0 +1,14 @@
+{
+  "score": 100,
+  "maxScore": 100,
+  "artifacts": {
+    "wpm": 550,
+    "accuracy": 100,
+    "durationSeconds": 17,
+    "errors": 0,
+    "keysTyped": 775,
+    "completed": true,
+    "completionPct": 100
+  },
+  "comment": "WPM: 550 | Accuracy: 100% | Time: 17s | Errors: 0 | Keys typed: 775 | Completion: 100%"
+}

@@ -1,0 +1,90 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). Shown at VLLA 2026. Has a settings editor (editor.html) and a default config (assessment.json).",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "preview": {
+    "banner": "#preview-banner"
+  },
+  "ready": "#graph",
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null
+    },
+    {
+      "name": "sine-set",
+      "params": {
+        "graphSet": "sine"
+      }
+    }
+  ],
+  "paths": [
+    {
+      "name": "match-all",
+      "script": "paths/match-all.js",
+      "expect": {
+        "score": 10,
+        "maxScore": 10,
+        "artifacts": {
+          "points": 10,
+          "challenges.0.matched": true,
+          "challenges.4.matched": true
+        }
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "hint-on-graph-3",
+      "script": "paths/match-all.js",
+      "options": {
+        "hintOn": 3
+      },
+      "expect": {
+        "score": 9,
+        "artifacts": {
+          "challenges.2.hintUsed": true,
+          "challenges.2.points": 1,
+          "challenges.1.points": 2
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "matching",
+      "path": "match-all",
+      "at": "matching"
+    },
+    {
+      "name": "matched",
+      "path": "match-all",
+      "at": "matched"
+    },
+    {
+      "name": "results",
+      "path": "match-all",
+      "at": "results"
+    }
+  ],
+  "review": {
+    "banner": "#sample",
+    "expectText": [
+      "Jordan Learner"
+    ]
+  },
+  "editor": {
+    "script": "paths/editor.js"
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

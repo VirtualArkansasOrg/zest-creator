@@ -1,0 +1,27 @@
+{
+  "currentPhase": 2,
+  "hypothesis": "I predict the plant with more sunlight will grow taller because light powers photosynthesis.",
+  "variableChoice": "sunlight",
+  "conditionsA": {
+    "sunlight": "medium",
+    "water": "medium",
+    "soil": "loam",
+    "temperature": "moderate"
+  },
+  "conditionsB": {
+    "sunlight": "high",
+    "water": "medium",
+    "soil": "loam",
+    "temperature": "moderate"
+  },
+  "trialAData": [],
+  "trialBData": [],
+  "trialAConditions": {},
+  "trialBConditions": {},
+  "analysisPatterns": "",
+  "analysisHypothesis": "",
+  "analysisExplanation": "",
+  "analysisConclusion": "",
+  "submitted": false,
+  "startTime": 1796233814237
+}

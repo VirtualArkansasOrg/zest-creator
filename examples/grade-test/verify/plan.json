@@ -1,0 +1,62 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). grade-test predates preview mode, so there is no banner to check.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "ready": "#submit-btn:not([disabled])",
+  "paths": [
+    {
+      "name": "complete",
+      "script": "paths/complete.js",
+      "expect": {
+        "score": 100,
+        "maxScore": 100
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "one-wrong",
+      "script": "paths/complete.js",
+      "options": {
+        "fault": "q2"
+      },
+      "expect": {
+        "score": 67,
+        "artifacts": {
+          "answers.q2.isCorrect": false,
+          "answers.q1.isCorrect": true,
+          "answers.q3.isCorrect": true
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "answered",
+      "path": "complete",
+      "at": "answered"
+    },
+    {
+      "name": "submitted",
+      "path": "complete",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "expectText": [
+      "Learning Tools Interoperability",
+      "Jordan Learner"
+    ]
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

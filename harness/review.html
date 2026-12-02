@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  Review harness: a stand-in for the SpeedGrader review wrapper (zest-server
+  1.6.0, commit 1759142, src/routes/review.js). It frames the package's
+  reviewFile (else mainFile) at the content's height, sends one zest-context
+  with reviewMode, the submission, the assessment config and the answer key,
+  then zest-review-data for older bridges, and follows zest-resize.
+
+  Query options
+    zest=<slug>          required
+    sub=last|none|<url>  which submission: last (default) = the newest one made through
+                         embed.html in this browser; none = "No Submission Yet" as the
+                         server shows it; a URL = fetch that JSON
+                         ({ score, maxScore, artifacts, comment, submittedAt, userName }).
+                         A test can instead set window.__zestSubmission before load.
+    config=package|none|<JSON>   assessment config, as in embed.html
+    fs=1|0               fullscreen allowed or not (default: zest.json permissions)
+    h=<px>               iframe height (default: zest.json height, else 600)
+    user=<name>          student name shown (default Jordan Learner)
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review harness - Zest</title>
+<link rel="icon" href="data:,">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: auto; }
+  #content-frame { width: 100%; border: 0; display: block; }
+  .no-submission { display: flex; align-items: center; justify-content: center; height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #666; text-align: center; padding: 40px; }
+  .no-submission h2 { color: #2d3b45; margin-bottom: 8px; font-size: 18px; }
+  .review-loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #fefefe; z-index: 10; font: 14px system-ui; color: #888; transition: opacity 0.3s ease; }
+  .review-loading.hidden { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<script src="/harness/harness.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Hn = window.ZestHarness, q = Hn.query, rec = Hn.record;
+
+  function getSubmission() {
+    if (window.__zestSubmission !== undefined) return Promise.resolve(window.__zestSubmission);
+    var s = q.get('sub') || 'last';
+    if (s === 'none') return Promise.resolve(null);
+    if (s === 'last') {
+      var subs = Hn.load().submissions || [];
+      var last = subs[subs.length - 1];
+      return Promise.resolve(last ? { score: last.score, maxScore: last.maxScore, artifacts: last.artifacts, comment: last.comment, submittedAt: last.submittedAt, userId: 'harness-user-42', userName: q.get('user') || 'Jordan Learner' } : null);
+    }
+    return fetch(s).then(function (r) { return r.json(); });
+  }
+
+  Promise.all([Hn.manifest(), getSubmission()]).then(function (all) {
+    var m = all[0], sub = all[1], spec = m.spec || {};
+    if (sub && !sub.userName) sub.userName = q.get('user') || 'Jordan Learner';
+    if (sub && !sub.submittedAt) sub.submittedAt = new Date().toISOString();
+    rec.submission = sub;
+    if (!sub) {
+      document.body.innerHTML = '<div class="no-submission"><div><h2>No Submission Yet</h2><p>This student has not submitted any work for this activity.</p></div></div>';
+      rec.ready = true;
+      return;
+    }
+    var height = Number(q.get('h') || spec.height || 600);
+    document.body.innerHTML = '<div class="review-loading" id="review-loading">Loading student submission...</div>' +
+      '<iframe id="content-frame" width="100%" height="' + height + '" scrolling="yes" style="border:0; max-width:100%;"></iframe>';
+    var iframe = document.getElementById('content-frame');
+    Hn.frameAttrs(iframe, spec, q.get('fs'));
+    var context = { id: 'harness-teacher-1', name: 'Tera Teacher', email: null, roles: ['Instructor'], courseId: 'course-7', courseTitle: 'Harness Course',
+      assignmentId: 'assignment-3', contentId: 'harness-' + Hn.slug, reviewMode: true, reviewUserId: sub.userId || 'harness-user-42' };
+    var submissionData = { score: sub.score === undefined ? null : sub.score, maxScore: sub.maxScore === undefined ? null : sub.maxScore, artifacts: sub.artifacts === undefined ? null : sub.artifacts,
+      comment: sub.comment || null, submittedAt: sub.submittedAt, userId: sub.userId || 'harness-user-42', userName: sub.userName };
+    var assessmentConfig = Hn.assessmentConfig(m);
+    rec.context = context;
+
+    iframe.addEventListener('load', function () {
+      var overlay = document.getElementById('review-loading');
+      if (overlay) { overlay.className += ' hidden'; setTimeout(function () { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 300); }
+      rec.contexts++;
+      Hn.post(iframe, { type: 'zest-context', context: context, submission: submissionData, assessmentConfig: assessmentConfig, answerKey: m.answerKey || null, toolOrigin: location.origin });
+      Hn.post(iframe, { type: 'zest-review-data', submission: submissionData });
+    });
+    Hn.listen(iframe, function (d) {
+      if (d.type === 'zest-resize' && typeof d.height === 'number' && d.height > 0) { iframe.style.height = d.height + 'px'; rec.lastHeight = d.height; }
+    });
+    rec.ready = true;
+    iframe.src = '/content/' + encodeURIComponent(Hn.slug) + '/' + (m.reviewFile || spec.mainFile || 'index.html');
+  }).catch(function (e) { Hn.fail(e.message); });
+})();
+</script>
+</body>
+</html>

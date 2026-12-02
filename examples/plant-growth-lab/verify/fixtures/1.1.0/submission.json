@@ -1,0 +1,218 @@
+{
+  "score": null,
+  "maxScore": 100,
+  "artifacts": {
+    "hypothesis": "I predict the plant with more sunlight will grow taller because light powers photosynthesis.",
+    "independentVariable": "sunlight",
+    "trialA": {
+      "conditions": {
+        "sunlight": "medium",
+        "water": "medium",
+        "soil": "loam",
+        "temperature": "moderate"
+      },
+      "growthData": [
+        {
+          "day": 0,
+          "height": 0,
+          "leaves": 0,
+          "health": "Seed",
+          "growth": 0,
+          "note": "Seed planted"
+        },
+        {
+          "day": 1,
+          "height": 2.7,
+          "leaves": 0,
+          "health": "Healthy",
+          "growth": 2.7,
+          "note": "Germination"
+        },
+        {
+          "day": 2,
+          "height": 4.8,
+          "leaves": 2,
+          "health": "Healthy",
+          "growth": 2.1,
+          "note": ""
+        },
+        {
+          "day": 3,
+          "height": 6.8,
+          "leaves": 2,
+          "health": "Healthy",
+          "growth": 2,
+          "note": "First leaves"
+        },
+        {
+          "day": 4,
+          "height": 8.5,
+          "leaves": 4,
+          "health": "Healthy",
+          "growth": 1.7,
+          "note": ""
+        },
+        {
+          "day": 5,
+          "height": 10,
+          "leaves": 4,
+          "health": "Healthy",
+          "growth": 1.5,
+          "note": "Rapid growth"
+        },
+        {
+          "day": 6,
+          "height": 12,
+          "leaves": 4,
+          "health": "Healthy",
+          "growth": 1.9,
+          "note": ""
+        },
+        {
+          "day": 7,
+          "height": 14.1,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 2.2,
+          "note": ""
+        },
+        {
+          "day": 8,
+          "height": 15.8,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 1.6,
+          "note": ""
+        },
+        {
+          "day": 9,
+          "height": 17.2,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 1.4,
+          "note": ""
+        },
+        {
+          "day": 10,
+          "height": 18.8,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 1.6,
+          "note": "Flowering"
+        }
+      ],
+      "finalHeight": 18.8,
+      "finalLeaves": 6,
+      "finalHealth": "Healthy"
+    },
+    "trialB": {
+      "conditions": {
+        "sunlight": "high",
+        "water": "medium",
+        "soil": "loam",
+        "temperature": "moderate"
+      },
+      "growthData": [
+        {
+          "day": 0,
+          "height": 0,
+          "leaves": 0,
+          "health": "Seed",
+          "growth": 0,
+          "note": "Seed planted"
+        },
+        {
+          "day": 1,
+          "height": 3.6,
+          "leaves": 2,
+          "health": "Healthy",
+          "growth": 3.6,
+          "note": "Germination"
+        },
+        {
+          "day": 2,
+          "height": 6.3,
+          "leaves": 2,
+          "health": "Healthy",
+          "growth": 2.7,
+          "note": ""
+        },
+        {
+          "day": 3,
+          "height": 9.1,
+          "leaves": 4,
+          "health": "Healthy",
+          "growth": 2.7,
+          "note": "First leaves"
+        },
+        {
+          "day": 4,
+          "height": 11.4,
+          "leaves": 4,
+          "health": "Healthy",
+          "growth": 2.3,
+          "note": ""
+        },
+        {
+          "day": 5,
+          "height": 13.7,
+          "leaves": 4,
+          "health": "Healthy",
+          "growth": 2.3,
+          "note": "Rapid growth"
+        },
+        {
+          "day": 6,
+          "height": 15.7,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 2.1,
+          "note": ""
+        },
+        {
+          "day": 7,
+          "height": 18.2,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 2.5,
+          "note": ""
+        },
+        {
+          "day": 8,
+          "height": 20.3,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 2.1,
+          "note": ""
+        },
+        {
+          "day": 9,
+          "height": 22.9,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 2.6,
+          "note": ""
+        },
+        {
+          "day": 10,
+          "height": 25.4,
+          "leaves": 6,
+          "health": "Healthy",
+          "growth": 2.5,
+          "note": "Flowering"
+        }
+      ],
+      "finalHeight": 25.4,
+      "finalLeaves": 6,
+      "finalHealth": "Healthy"
+    },
+    "analysis": {
+      "patterns": "Trial B grew taller every day after day three.",
+      "hypothesisResult": "Supported: the plant with more sunlight was taller.",
+      "explanation": "More light means more photosynthesis, so more sugar for growth.",
+      "conclusion": "Sunlight affects plant height; next I would test water."
+    },
+    "timeSpentMs": 18296
+  },
+  "comment": "Plant Growth Lab: A=18.8cm (medium sun) vs B=25.4cm (high sun)"
+}

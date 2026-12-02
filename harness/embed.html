@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<!--
+  Embed harness: a stand-in for the Zest student wrapper (zest-server 1.6.0,
+  commit 1759142, src/routes/embed.js). It frames /content/<slug>/<mainFile>
+  with the same sandbox and allow attributes, sends zest-context on load and
+  answers zest-submit, zest-state-*, zest-config-* and zest-reset-result the
+  way the wrapper and the server API do. The "server" is localStorage (see
+  harness.js). Every message is recorded in window.__zest.
+
+  Query options
+    zest=<slug>            required (the content directory name)
+    params=<JSON>          placement parameters, e.g. {"difficulty":"hard"}; strings are coerced
+                           by the declared type as the server does. Omitted: none (the picker
+                           often sends none, so defaults must work)
+    config=package|none|<JSON>   assessment config (default: an editor override saved through
+                           editor.html, else the package's assessmentFile)
+    state=<JSON>           saved work already on the server at launch
+    fresh=1                wipe this zest's harness store first (saved work, submissions)
+    submit=ok|ags-failed|ags-skipped|error|network|fail-once|silent
+                           grade API outcome; fail-once fails the first submission only;
+                           silent never answers (the bridge times out after 30 s)
+    fs=1|0                 fullscreen allowed or not (default: zest.json permissions); also
+                           shows or hides the wrapper's own Fullscreen button
+    delay=<ms>             send the context this long after the first load (tests preview -> live)
+    context=none           never send a context
+    role=Learner|Instructor|Administrator   default Learner
+    attempts=<JSON>        attempt policy, default { allowed: -1, used: null, ... }
+    retry=1                show the wrapper's "Start a new attempt" bar (ZEST_RETRY_CONTROL)
+    h=<px>                 wrapper height (default: the window)
+    user=<name>            student name (default Jordan Learner)
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embed harness - Zest</title>
+<link rel="icon" href="data:,">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  #content-wrapper { position: relative; width: 100%; height: 100%; }
+  #content-frame { width: 100%; height: 100%; border: 0; display: block; }
+  #fs-trigger { display: none; position: absolute; bottom: 0; left: 0; right: 0; height: 48px; z-index: 10; }
+  #fs-btn { display: none; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 6px 16px; font: 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; cursor: pointer; z-index: 11; white-space: nowrap; opacity: 0; }
+  #fs-trigger:hover #fs-btn, #fs-btn:focus { display: block; opacity: 1; }
+  #loading-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #fefefe; z-index: 5; transition: opacity 0.4s ease; font: 14px system-ui; color: #888; }
+  #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  #state-overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(255,255,255,0.92); z-index: 6; font: 14px system-ui; color: #666; }
+  #state-overlay.visible { display: flex; }
+  #attempt-bar { display: none; position: absolute; left: 12px; bottom: 12px; z-index: 11; align-items: center; gap: 10px; background: rgba(255,255,255,0.96); border: 1px solid #d9dee8; border-radius: 8px; padding: 6px 10px; font: 13px system-ui; color: #333; }
+  #attempt-bar.visible { display: flex; }
+  #attempt-bar button { border: 1px solid #c9d1de; background: #fff; border-radius: 6px; padding: 4px 10px; font: inherit; font-weight: 600; color: #1f3b6e; cursor: pointer; }
+  #content-wrapper:fullscreen { background: #000; }
+</style>
+</head>
+<body>
+<div id="content-wrapper">
+  <div id="loading-overlay">Loading content...</div>
+  <div id="state-overlay">Restoring your work...</div>
+  <iframe id="content-frame" width="100%" scrolling="yes" style="border:0; max-width:100%;"></iframe>
+  <div id="attempt-bar" role="status"><span id="attempt-msg"></span><button id="new-attempt" type="button">Start a new attempt</button></div>
+  <div id="fs-trigger"><button id="fs-btn" title="Enter fullscreen (Esc to exit)">Fullscreen</button></div>
+</div>
+<script src="/harness/harness.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Hn = window.ZestHarness, q = Hn.query, rec = Hn.record;
+  var iframe = document.getElementById('content-frame');
+  var wrapper = document.getElementById('content-wrapper');
+  if (q.get('h')) wrapper.style.height = q.get('h') + 'px';
+
+  Hn.manifest().then(function (m) {
+    var spec = m.spec || {};
+    var contentSrc = '/content/' + encodeURIComponent(Hn.slug) + '/' + (spec.mainFile || 'index.html');
+    var perms = Hn.frameAttrs(iframe, spec, q.get('fs'));
+    var hasFullscreen = perms.indexOf('fullscreen') >= 0;
+    document.getElementById('fs-trigger').style.display = hasFullscreen ? 'block' : 'none';
+
+    var role = q.get('role') || 'Learner';
+    var initial = Hn.json('state', undefined);
+    if (initial !== undefined) Hn.store(function (s) { s.state = initial; s.version = (s.version || 0) + 1; s.updatedAt = new Date().toISOString(); });
+    var priorSubs = (Hn.load().submissions || []).length;
+    var context = {
+      id: 'harness-user-42', name: q.get('user') || 'Jordan Learner', email: null,
+      roles: role === 'Administrator' ? ['Administrator', 'Instructor'] : [role],
+      courseId: 'course-7', courseTitle: 'Harness Course', assignmentId: 'assignment-3',
+      contentId: 'harness-' + Hn.slug, parameters: Hn.parameters(spec),
+      attempts: Hn.json('attempts', null) || { allowed: null, used: null, submissions: priorSubs, canRetry: true, source: 'default' }
+    };
+    var assessmentConfig = Hn.assessmentConfig(m);
+    rec.context = context; rec.assessmentConfig = assessmentConfig; rec.permissions = perms;
+    rec.sandbox = iframe.getAttribute('sandbox'); rec.allow = iframe.getAttribute('allow');
+    var toolOrigin = location.origin;
+    var submitMode = q.get('submit') || 'ok';
+    var resetting = false, lastDirtyState = null;
+
+    // --- new attempt bar (embed.js 1.2.2, behind ZEST_RETRY_CONTROL) ---
+    var attempts = context.attempts, attemptBar = document.getElementById('attempt-bar');
+    var newAttemptBtn = document.getElementById('new-attempt'), resetArmed = null, pendingResetAck = null;
+    function renderAttemptBar() {
+      if (q.get('retry') !== '1' || !attempts || role !== 'Learner' || !attempts.submissions || !attempts.canRetry) { attemptBar.className = ''; return; }
+      var n = attempts.submissions;
+      document.getElementById('attempt-msg').textContent = 'Submitted ' + n + (n === 1 ? ' time' : ' times') + (attempts.allowed > 0 ? ' of ' + attempts.allowed + ' allowed' : '') + '.';
+      attemptBar.className = 'visible';
+    }
+    function noteSubmission() {
+      attempts.submissions += 1;
+      if (attempts.used !== null && attempts.used !== undefined) attempts.used += 1;
+      if (attempts.allowed !== null && attempts.allowed !== undefined && attempts.allowed >= 0) {
+        var used = (attempts.used === null || attempts.used === undefined) ? attempts.submissions : attempts.used;
+        attempts.canRetry = used < attempts.allowed;
+      }
+      renderAttemptBar();
+    }
+    function finishReset() {
+      if (!pendingResetAck) return;
+      pendingResetAck = null;
+      Hn.store(function (s) { s.state = null; s.version = 0; });
+      newAttemptBtn.disabled = false; newAttemptBtn.textContent = 'Start a new attempt'; attemptBar.className = '';
+      iframe.src = contentSrc;
+    }
+    newAttemptBtn.addEventListener('click', function () {
+      if (!resetArmed) {
+        newAttemptBtn.textContent = 'Clear my saved work? Click again';
+        resetArmed = setTimeout(function () { resetArmed = null; newAttemptBtn.textContent = 'Start a new attempt'; }, 5000);
+        return;
+      }
+      clearTimeout(resetArmed); resetArmed = null;
+      newAttemptBtn.disabled = true; newAttemptBtn.textContent = 'Starting over...';
+      resetting = true; lastDirtyState = null; pendingResetAck = true;
+      Hn.post(iframe, { type: 'zest-reset' });
+      setTimeout(finishReset, 1500);
+    });
+    renderAttemptBar();
+
+    // --- wrapper Fullscreen button ---
+    var fsBtn = document.getElementById('fs-btn');
+    fsBtn.addEventListener('click', function () {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+    });
+    document.addEventListener('fullscreenchange', function () {
+      fsBtn.textContent = document.fullscreenElement ? 'Exit Fullscreen' : 'Fullscreen';
+    });
+
+    // --- context on load ---
+    function sendContext() {
+      if (q.get('context') === 'none') return;
+      rec.contexts++;
+      Hn.post(iframe, { type: 'zest-context', context: context, assessmentConfig: assessmentConfig, toolOrigin: toolOrigin, ltik: 'harness-ltik' });
+    }
+    iframe.addEventListener('load', function () {
+      resetting = false;
+      Hn.hideLoading();
+      // delay applies to the first load only: a page that reloads itself gets its context at once, as from the wrapper.
+      var delay = rec.contexts === 0 ? Number(q.get('delay') || 0) : 0;
+      if (delay > 0) setTimeout(sendContext, delay); else sendContext();
+    });
+
+    var stateOverlay = document.getElementById('state-overlay');
+    function reply(msg) { Hn.post(iframe, msg); }
+    function later(fn) { setTimeout(fn, 30); }   // the server answers asynchronously
+
+    Hn.listen(iframe, function (d) {
+      switch (d.type) {
+        case 'zest-resize':
+          rec.lastHeight = d.height;
+          break;
+        case 'zest-submit':
+          (function () {
+            var opts = d.options || {};
+            var body = { score: d.score, maxScore: opts.maxScore || 100, artifacts: opts.artifacts || null, comment: opts.comment || null, clientSubmitId: d.clientSubmitId || null };
+            var bytes = JSON.stringify(body).length;
+            var store = Hn.load(), subs = store.submissions || [];
+            var dup = null, i;
+            for (i = 0; i < subs.length; i++) if (body.clientSubmitId && subs[i].clientSubmitId === body.clientSubmitId) dup = subs[i];
+            var attemptNo = rec.submissions.length + 1;
+            var mode = submitMode === 'fail-once' ? (rec.failedOnce ? 'ok' : 'error') : submitMode;
+            var entry = { score: body.score, maxScore: body.maxScore, artifacts: body.artifacts, comment: body.comment, clientSubmitId: body.clientSubmitId, bytes: bytes, outcome: mode, attempt: attemptNo, duplicate: !!dup };
+            rec.submissions.push(entry);
+            if (mode === 'silent') return;
+            if (mode === 'network') { later(function () { reply({ type: 'zest-submit-result', _submitId: d._submitId, success: false, error: 'Network error: Failed to fetch' }); }); return; }
+            if (mode === 'error') { rec.failedOnce = true; later(function () { reply({ type: 'zest-submit-result', _submitId: d._submitId, success: false, agsStatus: null, agsError: null, submissionId: null, duplicate: false, error: 'Internal server error' }); }); return; }
+            var id = dup ? dup.submissionId : 'harness-sub-' + (subs.length + 1);
+            if (!dup) {
+              entry.submissionId = id;
+              Hn.store(function (s) {
+                s.submissions = s.submissions || [];
+                s.submissions.push({ submissionId: id, clientSubmitId: body.clientSubmitId, score: body.score, maxScore: body.maxScore, artifacts: body.artifacts, comment: body.comment, submittedAt: new Date().toISOString() });
+                if (s.submissions.length > 5) s.submissions.shift();
+              });
+            }
+            var ags = mode === 'ags-failed' ? 'failed' : mode === 'ags-skipped' ? 'skipped' : 'ok';
+            later(function () {
+              reply({ type: 'zest-submit-result', _submitId: d._submitId, success: true, agsStatus: ags, agsError: ags === 'failed' ? 'simulated Canvas outage' : null, submissionId: id, duplicate: !!dup, error: ags === 'failed' ? 'simulated Canvas outage' : null });
+              if (!dup) noteSubmission();
+            });
+          })();
+          break;
+        case 'zest-state-save':
+          if (resetting) { reply({ type: 'zest-state-save-result', _stateId: d._stateId, success: false, error: 'A new attempt is starting' }); return; }
+          lastDirtyState = { state: d.state, hash: d.hash };
+          rec.saves++; rec.stateBytes = JSON.stringify(d.state === undefined ? null : d.state).length; rec.lastSavedState = d.state;
+          var saved = Hn.store(function (s) { var conflict = typeof d.baseVersion === 'number' && s.version && d.baseVersion !== s.version; s.state = d.state; s.version = (s.version || 0) + 1; s.updatedAt = new Date().toISOString(); s.conflict = !!conflict; });
+          later(function () { lastDirtyState = null; reply({ type: 'zest-state-save-result', _stateId: d._stateId, success: true, status: 'saved', hash: d.hash, hashAlgo: 'md5', version: saved.version, conflict: !!saved.conflict, updatedAt: saved.updatedAt, httpStatus: 200, error: null }); });
+          break;
+        case 'zest-state-load':
+          rec.loads++;
+          stateOverlay.className = 'visible';
+          later(function () {
+            stateOverlay.className = '';
+            var s = Hn.load(), has = s.state !== undefined && s.state !== null;
+            reply({ type: 'zest-state-load-result', _stateId: d._stateId, success: true, state: has ? s.state : null, hash: null, hashAlgo: null, version: has ? s.version : null, updatedAt: has ? s.updatedAt : null, error: null });
+          });
+          break;
+        case 'zest-reset-result':
+          finishReset();
+          break;
+        case 'zest-state-delete':
+          rec.deletes++;
+          Hn.store(function (s) { s.state = null; s.version = 0; });
+          later(function () { reply({ type: 'zest-state-delete-result', _stateId: d._stateId, success: true, error: null }); });
+          break;
+        case 'zest-state-beforeunload':
+          if (!resetting) lastDirtyState = { state: d.state, hash: d.hash };
+          break;
+        case 'zest-config-load':
+          later(function () { var s = Hn.load(), o = s.configOverride; reply({ type: 'zest-config-load-result', _configId: d._configId, success: true, config: o || m.assessmentConfig || null, source: o ? 'override' : m.assessmentConfig ? 'default' : 'none', error: null }); });
+          break;
+        case 'zest-config-save':
+          // The server refuses a student's config save (instructor only).
+          later(function () {
+            if (role === 'Learner') { reply({ type: 'zest-config-save-result', _configId: d._configId, success: false, error: 'This action requires the instructor role' }); return; }
+            Hn.store(function (s) { s.configOverride = d.config; });
+            reply({ type: 'zest-config-save-result', _configId: d._configId, success: true, error: null });
+          });
+          break;
+        case 'zest-config-delete':
+          later(function () {
+            if (role === 'Learner') { reply({ type: 'zest-config-delete-result', _configId: d._configId, success: false, error: 'This action requires the instructor role' }); return; }
+            Hn.store(function (s) { delete s.configOverride; });
+            reply({ type: 'zest-config-delete-result', _configId: d._configId, success: true, error: null });
+          });
+          break;
+      }
+    });
+
+    // the wrapper's own beforeunload beacon
+    window.addEventListener('beforeunload', function () {
+      if (!lastDirtyState || resetting) return;
+      Hn.store(function (s) { s.state = lastDirtyState.state; s.version = (s.version || 0) + 1; s.updatedAt = new Date().toISOString(); });
+    });
+
+    rec.contentSrc = contentSrc;
+    rec.ready = true;
+    iframe.src = contentSrc;
+  }).catch(function (e) { Hn.fail(e.message); });
+})();
+</script>
+</body>
+</html>

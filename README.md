@@ -18,21 +18,33 @@ Open the repository in [Claude Code](https://claude.ai/claude-code) (the web app
 
 > Make me a ten-question multiple choice quiz about the American Revolution for 8th grade history, auto-graded, with hints the teacher can turn off.
 
-Or start with `/zest-new`. Claude asks about grading, saving progress and configurable settings, then writes the files into `content/<name>/`.
+Or start with `/zest-new`. Claude first checks whether this is new or an update of something already in use, asks about grading, saving progress and configurable settings, writes a short design (`DESIGN.md`) and a test plan (`verify/plan.json`) together, then builds the activity into `content/<name>/` from a template that already works in preview, saves, submits and shows a review page.
 
-### 4. Build the package
+### 4. Verify it
+
+> `/zest-verify`
+
+This opens the activity in a real (headless) Chrome against stand-ins for the Zest pages in Canvas, completes the task with real key presses and clicks at Chromebook screen sizes, checks saving and restoring, submissions, the SpeedGrader page and full screen, and takes screenshots that Claude looks at and fixes. It needs `npm install` once (Playwright). Results go to `dist/verify/<name>/`, with a `CANVAS-CHECKLIST.md` for what only a person in Canvas can check.
+
+### 5. Build the package
 
 > `/zest-build`
 
-This runs `scripts/zest-build.js`, which checks the package (manifest, files, answer key, Canvas rules, bridge include) and writes `dist/<name>.zest`. Errors block the build; warnings are explained so you can decide.
+This runs `scripts/zest-build.js`, which checks the package (manifest, files, answer key, Canvas rules, bridge include, permissions), compares it with the previous version when there is one, and writes `dist/<name>.zest`. Design notes and tests are left out of the package. Errors block the build; warnings are explained so you can decide. It packages only verified work unless you say otherwise.
 
-### 5. Upload to Canvas
+### 6. Upload to Canvas
 
 1. Edit a page or assignment in Canvas and open the Rich Content Editor.
 2. Click the Zest toolbar button ("Embed Interactive Content").
 3. Upload the `.zest` file and choose **Interactive** (graded content, saved work) or **Static** (a plain embed).
 4. For a graded assignment, set the submission type to External Tool, choose Zest and pick the content.
-5. Test it as a student in a test course.
+5. Test it as a student in a test course, following `dist/verify/<name>/CANVAS-CHECKLIST.md`.
+
+### Updating something students already use
+
+> `/zest-update`
+
+Uploading a new version through the picker replaces the files of the existing copies; students' saved work, their submissions and your settings stay. `/zest-update` keeps them working: it saves test data from the version in use, makes the new version load old saved work and show old submissions, checks that the name stays and the version goes up, and reminds you to use the picker's replace option rather than a new upload.
 
 ## What you can build
 
@@ -47,9 +59,15 @@ This runs `scripts/zest-build.js`, which checks the package (manifest, files, an
 
 ```
 zest.config.json        bridgeUrl (default /public/zest-bridge.js), contentDir, outDir
-content/<name>/         one directory per activity
-dist/                   built .zest files
-scripts/zest-build.js   validator and packager (Node, no dependencies)
+content/<name>/         one directory per activity (DESIGN.md and verify/ are not packaged)
+examples/               verified examples (see examples/README.md)
+templates/              DESIGN.md and the scaffold every new zest starts from
+harness/                stand-ins for the Zest wrapper pages, and a copy of the bridge
+dist/                   built .zest files and verify reports
+scripts/zest-build.js   validator, release comparison and packager (Node, no dependencies)
+scripts/zest-verify.js  browser verification (Playwright)
+scripts/zest-serve.js   try a zest by hand: npm run serve, then open the printed URLs
+scripts/sync-bridge.js  refresh or check harness/zest-bridge.js
 commands/ skills/ agents/   the Claude Code plugin; mirrored into .claude/ by scripts/sync-claude.js
 ```
 
@@ -59,10 +77,14 @@ commands/ skills/ agents/   the Claude Code plugin; mirrored into .claude/ by sc
 
 | Command | Description |
 |---------|-------------|
-| `/zest-new` | Create a new activity through conversation |
-| `/zest-build` | Validate and package an activity as `dist/<name>.zest` |
+| `/zest-new` | Create a new activity: design and test plan first, then build and verify |
+| `/zest-update` | Update an activity that may already be in use, keeping students' work |
+| `/zest-verify` | Check an activity in a browser, look at the screenshots, fix |
+| `/zest-build` | Validate, compare with the previous version and package as `dist/<name>.zest` |
 
-The skills (bridge API, content patterns, review viewer, editor, spec file, security review) are used by the commands and can be invoked directly by describing the task.
+npm scripts: `npm run build`, `npm run check`, `npm run verify -- content/<name>`, `npm run serve`, `npm run sync`.
+
+The skills (bridge API, content patterns, verification, review viewer, editor, spec file, security review) and agents (security reviewer, visual reviewer) are used by the commands and can be invoked directly by describing the task.
 
 ## Using it as an installed plugin
 
@@ -72,7 +94,8 @@ The repository is also laid out as a Claude Code plugin (`.claude-plugin/plugin.
 
 - A Zest server connected to your Canvas (ask your Canvas administrator, or [run one](https://github.com/virtualarkansas/zest-server))
 - Claude Code
-- Node.js 18 or later for `scripts/zest-build.js` (Claude Code's environments have it)
+- Node.js 18 or later (Claude Code's environments have it)
+- For `/zest-verify`: `npm install` (Playwright) and a Chromium (`npx playwright install chromium` if none is installed)
 
 ## License
 

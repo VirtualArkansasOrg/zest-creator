@@ -1,0 +1,87 @@
+{
+  "score": 100,
+  "maxScore": 100,
+  "artifacts": {
+    "activity": "escape-the-archive",
+    "version": "1.0.0",
+    "settings": {
+      "hints": true,
+      "timeLimitMinutes": 0,
+      "pointsPerLock": 25,
+      "hintCost": 5
+    },
+    "locks": [
+      {
+        "id": "l1",
+        "num": 1,
+        "name": "The Year Dial",
+        "kind": "digits",
+        "opened": true,
+        "entry": "1776",
+        "lastSetting": null,
+        "wrongTries": [
+          {
+            "value": "1863",
+            "at": 1000
+          }
+        ],
+        "hintUsed": false,
+        "openedAtMs": 2000,
+        "activeMs": 2000,
+        "points": 25
+      },
+      {
+        "id": "l2",
+        "num": 2,
+        "name": "The Word Lock",
+        "kind": "letters",
+        "opened": true,
+        "entry": "WELFARE",
+        "lastSetting": null,
+        "wrongTries": [],
+        "hintUsed": false,
+        "openedAtMs": 7000,
+        "activeMs": 3000,
+        "points": 25
+      },
+      {
+        "id": "l3",
+        "num": 3,
+        "name": "The Insignia Lock",
+        "kind": "choice",
+        "opened": true,
+        "entry": "101st Airborne Division",
+        "lastSetting": null,
+        "wrongTries": [],
+        "hintUsed": false,
+        "openedAtMs": 9000,
+        "activeMs": 1000,
+        "points": 25
+      },
+      {
+        "id": "l4",
+        "num": 4,
+        "name": "The Timeline Lock",
+        "kind": "order",
+        "opened": true,
+        "entry": "C,E,A,B,D",
+        "lastSetting": null,
+        "wrongTries": [],
+        "hintUsed": false,
+        "openedAtMs": 13011,
+        "activeMs": 3011,
+        "points": 25
+      }
+    ],
+    "score": 100,
+    "maxScore": 100,
+    "locksOpened": 4,
+    "hintsUsed": 0,
+    "wrongTries": 1,
+    "elapsedMs": 15000,
+    "escaped": true,
+    "timedOut": false,
+    "completedAt": "2026-12-02T17:52:43.318Z"
+  },
+  "comment": "Escape the Archive: 4/4 locks, 100/100"
+}

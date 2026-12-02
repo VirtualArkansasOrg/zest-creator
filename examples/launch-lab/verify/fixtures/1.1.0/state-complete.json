@@ -1,0 +1,101 @@
+{
+  "v": 1,
+  "cfg": {
+    "v": 20,
+    "tol": 1.5,
+    "targets": [
+      18,
+      27,
+      36,
+      24,
+      33
+    ]
+  },
+  "rounds": [
+    {
+      "target": 18,
+      "predicted": 13.1,
+      "landing": 18.02,
+      "error": 0.02,
+      "hit": true,
+      "flightTime": 0.93,
+      "maxHeight": 1.05,
+      "practice": [
+        {
+          "angle": 13.1,
+          "landing": 18.02,
+          "error": 0.02
+        }
+      ]
+    },
+    {
+      "target": 27,
+      "predicted": 20.7,
+      "landing": 26.99,
+      "error": -0.01,
+      "hit": true,
+      "flightTime": 1.44,
+      "maxHeight": 2.55,
+      "practice": [
+        {
+          "angle": 20.7,
+          "landing": 26.99,
+          "error": -0.01
+        }
+      ]
+    },
+    {
+      "target": 36,
+      "predicted": 30.9,
+      "landing": 35.97,
+      "error": -0.03,
+      "hit": true,
+      "flightTime": 2.1,
+      "maxHeight": 5.38,
+      "practice": [
+        {
+          "angle": 30.9,
+          "landing": 35.97,
+          "error": -0.03
+        }
+      ]
+    },
+    {
+      "target": 24,
+      "predicted": 18,
+      "landing": 23.99,
+      "error": -0.01,
+      "hit": true,
+      "flightTime": 1.26,
+      "maxHeight": 1.95,
+      "practice": [
+        {
+          "angle": 18,
+          "landing": 23.99,
+          "error": -0.01
+        }
+      ]
+    },
+    {
+      "target": 33,
+      "predicted": 27,
+      "landing": 33.02,
+      "error": 0.02,
+      "hit": true,
+      "flightTime": 1.85,
+      "maxHeight": 4.21,
+      "practice": [
+        {
+          "angle": 27,
+          "landing": 33.02,
+          "error": 0.02
+        }
+      ]
+    }
+  ],
+  "idx": 4,
+  "phase": "results",
+  "angle": 27,
+  "submitted": false,
+  "submitInfo": null
+}

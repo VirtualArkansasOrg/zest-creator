@@ -1,0 +1,93 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). Shown at VLLA 2026. The answer key is served only to review.html (the harness answers 403 for it, as the server does).",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "preview": {
+    "banner": "#preview-banner"
+  },
+  "ready": "#scene",
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null
+    },
+    {
+      "name": "no-hints-10-min",
+      "params": {
+        "hints": false,
+        "timeLimit": 10
+      }
+    }
+  ],
+  "paths": [
+    {
+      "name": "escape",
+      "script": "paths/escape.js",
+      "options": {
+        "wrongFirst": true
+      },
+      "expect": {
+        "score": 100,
+        "maxScore": 100,
+        "artifacts": {
+          "locksOpened": 4,
+          "hintsUsed": 0,
+          "wrongTries": 1,
+          "escaped": true
+        }
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "hint-on-lock-2",
+      "script": "paths/escape.js",
+      "options": {
+        "hint": "l2"
+      },
+      "expect": {
+        "score": 95,
+        "artifacts": {
+          "hintsUsed": 1,
+          "locks.1.hintUsed": true,
+          "locks.0.hintUsed": false
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "word-lock",
+      "path": "escape",
+      "at": "word-lock"
+    },
+    {
+      "name": "timeline",
+      "path": "escape",
+      "at": "timeline"
+    },
+    {
+      "name": "escaped",
+      "path": "escape",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "banner": "#sample",
+    "expectText": [
+      "Jordan Learner",
+      "WELFARE"
+    ]
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

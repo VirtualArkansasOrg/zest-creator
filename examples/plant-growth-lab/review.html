@@ -231,9 +231,9 @@
       var varLabels = { sunlight: 'Sunlight', water: 'Water', soil: 'Soil', temperature: 'Temperature' };
 
       function esc(s) {
-        if (!s) return '';
+        if (s === undefined || s === null) return '';
         var d = document.createElement('div');
-        d.textContent = s;
+        d.textContent = String(s);
         return d.innerHTML;
       }
 
@@ -245,14 +245,14 @@
 
       function badgeHtml(type, value, changed) {
         var label = condLabels[type] ? (condLabels[type][value] || value) : value;
-        return '<span class="badge badge-' + type.substring(0,3) + (changed ? ' badge-changed' : '') + '">' + label + '</span>';
+        return '<span class="badge badge-' + type.substring(0,3) + (changed ? ' badge-changed' : '') + '">' + esc(label) + '</span>';
       }
 
       function trialDataTable(data) {
         var h = '<table class="data-table"><tr><th>Day</th><th>Ht</th><th>Lvs</th><th>Health</th><th>Note</th></tr>';
         for (var i = 0; i < data.length; i++) {
           var d = data[i];
-          h += '<tr><td>' + d.day + '</td><td>' + d.height + '</td><td>' + d.leaves + '</td><td>' + d.health + '</td><td>' + (d.note || '-') + '</td></tr>';
+          h += '<tr><td>' + esc(d.day) + '</td><td>' + esc(d.height) + '</td><td>' + esc(d.leaves) + '</td><td>' + esc(d.health) + '</td><td>' + esc(d.note || '-') + '</td></tr>';
         }
         return h + '</table>';
       }
@@ -286,9 +286,9 @@
         html += '<h2>Submission Info</h2>';
         html += '<div class="score-meta">';
         if (submission.userName) html += '<p><strong>Student:</strong> ' + esc(submission.userName) + '</p>';
-        html += '<p><strong>Submitted:</strong> ' + (submission.submittedAt ? new Date(submission.submittedAt).toLocaleString() : '?') + '</p>';
-        if (a.timeSpentMs) html += '<p><strong>Time Spent:</strong> ' + formatTime(a.timeSpentMs) + '</p>';
-        if (a.independentVariable) html += '<p><strong>Chosen Variable:</strong> ' + (varLabels[a.independentVariable] || a.independentVariable) + '</p>';
+        html += '<p><strong>Submitted:</strong> ' + (submission.submittedAt ? esc(new Date(submission.submittedAt).toLocaleString()) : '?') + '</p>';
+        if (a.timeSpentMs) html += '<p><strong>Time Spent:</strong> ' + esc(formatTime(a.timeSpentMs)) + '</p>';
+        if (a.independentVariable) html += '<p><strong>Chosen Variable:</strong> ' + esc(varLabels[a.independentVariable] || a.independentVariable) + '</p>';
         html += '<p style="margin-top:8px; padding:8px 12px; background:#fff3cd; border-radius:6px; font-size:13px; color:#856404;">';
         html += '<strong>Teacher-graded:</strong> Review the student\'s work below and assign a grade using the SpeedGrader grade box.';
         html += '</p>';
@@ -314,7 +314,7 @@
         html += badgeHtml('temperature', cA.temperature, diffs.temperature);
         html += '</div>';
         html += '<div class="stat-line">';
-        html += '<strong>Result:</strong> ' + (tA.finalHeight || 0) + ' cm, ' + (tA.finalLeaves || 0) + ' leaves, ' + (tA.finalHealth || '?');
+        html += '<strong>Result:</strong> ' + esc(tA.finalHeight || 0) + ' cm, ' + esc(tA.finalLeaves || 0) + ' leaves, ' + esc(tA.finalHealth || '?');
         html += '</div></div>';
 
         // Trial B conditions
@@ -326,7 +326,7 @@
         html += badgeHtml('temperature', cB.temperature, diffs.temperature);
         html += '</div>';
         html += '<div class="stat-line">';
-        html += '<strong>Result:</strong> ' + (tB.finalHeight || 0) + ' cm, ' + (tB.finalLeaves || 0) + ' leaves, ' + (tB.finalHealth || '?');
+        html += '<strong>Result:</strong> ' + esc(tB.finalHeight || 0) + ' cm, ' + esc(tB.finalLeaves || 0) + ' leaves, ' + esc(tB.finalHealth || '?');
         html += '</div></div>';
 
         html += '</div></div>';
@@ -349,8 +349,8 @@
           for (var i = 0; i < dA.length; i++) {
             var hA = dA[i].height, hB = dB[i] ? dB[i].height : 0;
             html += '<div class="chart-group">';
-            html += '<div class="bar-a" style="height:' + Math.max((hA / maxH) * 100, 2) + '%"></div>';
-            html += '<div class="bar-b" style="height:' + Math.max((hB / maxH) * 100, 2) + '%"></div>';
+            html += '<div class="bar-a" style="height:' + (Math.max((hA / maxH) * 100, 2) || 2) + '%"></div>';
+            html += '<div class="bar-b" style="height:' + (Math.max((hB / maxH) * 100, 2) || 2) + '%"></div>';
             html += '</div>';
           }
           html += '</div><div class="chart-labels">';
@@ -365,9 +365,9 @@
           html += '<tr><th>Metric</th><th>Trial A</th><th>Trial B</th><th>Diff</th></tr>';
           var hDiff = ((fB.height || 0) - (fA.height || 0)).toFixed(1);
           var lDiff = (fB.leaves || 0) - (fA.leaves || 0);
-          html += '<tr><td>Final Height</td><td class="col-a">' + (fA.height || 0) + ' cm</td><td class="col-b">' + (fB.height || 0) + ' cm</td><td>' + (hDiff > 0 ? '+' : '') + hDiff + ' cm</td></tr>';
-          html += '<tr><td>Leaves</td><td class="col-a">' + (fA.leaves || 0) + '</td><td class="col-b">' + (fB.leaves || 0) + '</td><td>' + (lDiff > 0 ? '+' : '') + lDiff + '</td></tr>';
-          html += '<tr><td>Health</td><td class="col-a">' + (fA.health || '?') + '</td><td class="col-b">' + (fB.health || '?') + '</td><td></td></tr>';
+          html += '<tr><td>Final Height</td><td class="col-a">' + esc(fA.height || 0) + ' cm</td><td class="col-b">' + esc(fB.height || 0) + ' cm</td><td>' + (hDiff > 0 ? '+' : '') + esc(hDiff) + ' cm</td></tr>';
+          html += '<tr><td>Leaves</td><td class="col-a">' + esc(fA.leaves || 0) + '</td><td class="col-b">' + esc(fB.leaves || 0) + '</td><td>' + (lDiff > 0 ? '+' : '') + esc(lDiff) + '</td></tr>';
+          html += '<tr><td>Health</td><td class="col-a">' + esc(fA.health || '?') + '</td><td class="col-b">' + esc(fB.health || '?') + '</td><td></td></tr>';
           html += '</table>';
 
           html += '</div>';

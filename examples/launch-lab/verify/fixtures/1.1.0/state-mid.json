@@ -1,0 +1,71 @@
+{
+  "v": 1,
+  "cfg": {
+    "v": 20,
+    "tol": 1.5,
+    "targets": [
+      18,
+      27,
+      36,
+      24,
+      33
+    ]
+  },
+  "rounds": [
+    {
+      "target": 18,
+      "predicted": null,
+      "landing": null,
+      "error": null,
+      "hit": null,
+      "flightTime": null,
+      "maxHeight": null,
+      "practice": []
+    },
+    {
+      "target": 27,
+      "predicted": null,
+      "landing": null,
+      "error": null,
+      "hit": null,
+      "flightTime": null,
+      "maxHeight": null,
+      "practice": []
+    },
+    {
+      "target": 36,
+      "predicted": null,
+      "landing": null,
+      "error": null,
+      "hit": null,
+      "flightTime": null,
+      "maxHeight": null,
+      "practice": []
+    },
+    {
+      "target": 24,
+      "predicted": null,
+      "landing": null,
+      "error": null,
+      "hit": null,
+      "flightTime": null,
+      "maxHeight": null,
+      "practice": []
+    },
+    {
+      "target": 33,
+      "predicted": null,
+      "landing": null,
+      "error": null,
+      "hit": null,
+      "flightTime": null,
+      "maxHeight": null,
+      "practice": []
+    }
+  ],
+  "idx": 0,
+  "phase": "locked",
+  "angle": 13.1,
+  "submitted": false,
+  "submitInfo": null
+}

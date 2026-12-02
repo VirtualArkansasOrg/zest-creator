@@ -761,6 +761,7 @@ It was a good day, and we all cannot wait to go again!`;
             renderDisplay(saved.typedText);
             updateStats(saved.typedText);
             updateTimerDisplay();
+            updateSubmitAvailability();
           }
         }
       } catch (_) { /* start fresh */ }
@@ -906,7 +907,7 @@ It was a good day, and we all cannot wait to go again!`;
       }
       if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
       elBtnRestart.textContent = 'Restart';
-      hideModal();
+      hideReviewModal();
       stopTimer();
       clearInterval(saveHandle);
       elInput.value = '';
@@ -1071,7 +1072,7 @@ It was a good day, and we all cannot wait to go again!`;
       const finalScore = elModal._finalScore;
       try {
         if (window.Zest) {
-          await Zest.submitScore(finalScore, {
+          const result = await Zest.submitScore(finalScore, {
             // The stats plus what the student was given and what they typed, so the
             // review page can show the attempt even after the passage is changed.
             artifacts: Object.assign({}, finalStats, {
@@ -1088,6 +1089,8 @@ It was a good day, and we all cannot wait to go again!`;
               'Completion: ' + finalStats.completionPct + '%'
             ].join(' | ')
           });
+          // The bridge resolves (not rejects) when the server refuses or cannot be reached.
+          if (!result || !result.success) throw new Error((result && result.error) || 'Submission failed');
         }
         submitted = true;
         setAppState('submitted');

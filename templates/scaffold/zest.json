@@ -1,0 +1,23 @@
+{
+  "zestSpec": "1.0",
+  "name": "New Activity",
+  "version": "0.1.0",
+  "description": "Replace with one or two sentences a teacher would recognise: what students do and how it is graded.",
+  "grading": "auto",
+  "mainFile": "index.html",
+  "reviewFile": "review.html",
+  "permissions": ["fullscreen"],
+  "parameters": [
+    { "key": "showChecklist", "type": "boolean", "label": "Show students the live checklist", "default": true },
+    { "key": "maxScore", "type": "number", "label": "Points possible (0 = the checklist total)", "min": 0, "max": 1000, "default": 0 }
+  ],
+  "sandbox": {
+    "allowScripts": true,
+    "allowSameOrigin": true,
+    "allowPopups": false,
+    "allowForms": true,
+    "allowModals": false,
+    "allowTopNavigation": false
+  },
+  "tags": []
+}

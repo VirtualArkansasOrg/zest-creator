@@ -1,0 +1,60 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # zest-build compares each zest with its previous version in git
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Plugin layout mirrored into .claude/
+        run: node scripts/sync-claude.js --check
+
+      - name: Vendored bridge is an unedited copy
+        run: node scripts/sync-bridge.js --check
+
+      - name: Check every zest (zest-build --check, with the release comparison)
+        run: |
+          status=0
+          for d in content/*/ examples/*/; do
+            [ -f "$d/index.html" ] || continue
+            node scripts/zest-build.js "$d" --check || status=1
+          done
+          exit $status
+
+      - name: Verify every zest with a plan (zest-verify)
+        run: |
+          status=0
+          for d in content/*/ examples/*/; do
+            [ -f "$d/verify/plan.json" ] || continue
+            node scripts/zest-verify.js "$d" || status=1
+          done
+          exit $status
+
+      - name: The /zest-new scaffold passes as it is
+        run: |
+          cp -r templates/scaffold "$RUNNER_TEMP/new-activity"
+          node scripts/zest-build.js "$RUNNER_TEMP/new-activity" --check --no-baseline
+          node scripts/zest-verify.js "$RUNNER_TEMP/new-activity"
+
+      - name: Upload the verify reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-reports
+          path: dist/verify/
+          if-no-files-found: ignore
