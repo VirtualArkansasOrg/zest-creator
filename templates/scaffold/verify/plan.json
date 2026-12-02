@@ -1,0 +1,101 @@
+{
+  "$comment": "Verification plan (see skills/verification). Written with DESIGN.md before the code; every path here must pass before /zest-build.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "preview": {
+    "banner": "#preview-banner"
+  },
+  "ready": "#task",
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null
+    },
+    {
+      "name": "no-checklist-out-of-10",
+      "params": {
+        "showChecklist": false,
+        "maxScore": 10
+      }
+    }
+  ],
+  "paths": [
+    {
+      "name": "complete",
+      "script": "paths/complete.js",
+      "expect": {
+        "score": 4,
+        "maxScore": 4,
+        "checklistFailing": []
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "no-because",
+      "script": "paths/complete.js",
+      "options": {
+        "fault": "because"
+      },
+      "expect": {
+        "score": 3,
+        "checklistFailing": [
+          "because"
+        ]
+      }
+    },
+    {
+      "name": "wrong-choice",
+      "script": "paths/complete.js",
+      "options": {
+        "fault": "choice"
+      },
+      "expect": {
+        "score": 2,
+        "checklistFailing": [
+          "choice"
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "working",
+      "path": "complete",
+      "at": "chosen"
+    },
+    {
+      "name": "done",
+      "path": "complete",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "banner": "#preview-banner",
+    "sampleText": [
+      "Avery Student"
+    ],
+    "expectText": [
+      "Carbon dioxide",
+      "because"
+    ],
+    "script": "paths/review.js"
+  },
+  "fullscreen": {
+    "button": "#btn-fs",
+    "note": "#fs-note",
+    "fill": "#app"
+  },
+  "chromeKeys": [],
+  "upgrade": {
+    "script": "paths/upgrade.js"
+  }
+}

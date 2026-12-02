@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Activity</title>
+  <script src="/public/zest-bridge.js"></script>
+  <!--
+    zest-creator scaffold (templates/scaffold). It already has: preview mode,
+    saving and restoring, a live checklist tied to standards, an edit history
+    with outside-paste tracking, a Full screen button, two-click submit with
+    retry, and an in-page result. Replace the sample task (TASK and CHECKS
+    below, and the #task markup) with the real one; keep the plumbing.
+    ES5 only, everything inline, no alert/confirm/prompt.
+  -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #2d3b45; font-size: 15px; }
+    .app { display: flex; flex-direction: column; height: 100%; min-height: 480px; }
+    header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #dde3ea; flex-wrap: wrap; }
+    header h1 { font-size: 18px; margin: 0; flex: 1 1 auto; }
+    .pill { display: none; align-items: center; gap: 6px; font-size: 12px; color: #5b6b79; background: #f0f3f6; border-radius: 999px; padding: 4px 10px; }
+    .pill.show { display: inline-flex; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #27ae60; }
+    .dot.dirty, .dot.syncing { background: #f39c12; } .dot.error, .dot.expired { background: #c0392b; } .dot.preview { background: #9b8be0; }
+    .btn { font: inherit; font-weight: 600; font-size: 14px; border-radius: 8px; padding: 8px 14px; border: 1px solid #c9d2dc; background: #fff; color: #2d3b45; cursor: pointer; min-height: 38px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary { background: #0770A2; border-color: #0770A2; color: #fff; }
+    .btn.armed { background: #f57c00; border-color: #f57c00; color: #fff; }
+    .banner { display: none; padding: 8px 16px; font-size: 13px; }
+    .banner.show { display: block; }
+    .banner.preview { background: #efeafc; color: #45367a; }
+    .banner.restored { background: #e3f2fd; color: #0c4a6e; }
+    .banner.info { background: #fff8e1; color: #6b4e00; }
+    .banner.err { background: #fdecea; color: #8a1c12; }
+    /* The bottom 48 px stay free of controls: with the fullscreen permission the
+       Zest wrapper lays its hover strip over them and takes the clicks. */
+    main { flex: 1 1 auto; min-height: 0; display: flex; gap: 16px; padding: 16px 16px 56px; overflow: auto; }
+    .card { background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 18px; }
+    #task { flex: 1 1 60%; min-width: 0; }
+    aside { flex: 0 1 34%; min-width: 220px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
+    .choices label { display: block; padding: 8px 10px; margin: 4px 0; border: 1px solid #dde3ea; border-radius: 8px; cursor: pointer; }
+    .choices label:hover { background: #f0f7fb; }
+    textarea { width: 100%; min-height: 110px; font: inherit; padding: 10px; border: 1px solid #c9d2dc; border-radius: 8px; resize: vertical; }
+    .checks { list-style: none; margin: 0; padding: 0; }
+    .checks li { display: flex; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eef1f4; font-size: 14px; }
+    .ck { flex: 0 0 20px; height: 20px; border-radius: 50%; background: #e3e8ee; color: #fff; text-align: center; font-size: 13px; line-height: 20px; }
+    .ck.ok { background: #27ae60; }
+    .std, .hint { display: block; font-size: 12px; color: #6b7a88; }
+    .score { font-weight: 700; font-size: 20px; margin-bottom: 6px; }
+    .result { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+    .result.show { display: flex; }
+    .result .card { max-width: 420px; width: 100%; }
+    @media (max-width: 760px) { main { flex-direction: column; } aside { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <h1 id="title">New Activity</h1>
+      <span class="pill" id="sync"><span class="dot" id="sync-dot"></span><span id="sync-text">Saved</span></span>
+      <button class="btn" id="btn-fs" type="button" title="Full screen (Esc to exit)">Full screen</button>
+      <button class="btn" id="btn-reset" type="button">Start over</button>
+      <button class="btn primary" id="submit" type="button" disabled>Submit</button>
+    </header>
+    <div class="banner preview" id="preview-banner" role="note"><b>Preview:</b> try it out. Nothing is saved or submitted.</div>
+    <div class="banner restored" id="restored-banner" role="status">Welcome back: your work was restored.</div>
+    <div class="banner info" id="fs-note" role="status"></div>
+    <div class="banner err" id="submit-msg" role="status"></div>
+    <main>
+      <section class="card" id="task">
+        <!-- The sample task: replace with the real one. -->
+        <h2>1. Which gas do plants take in for photosynthesis?</h2>
+        <div class="choices">
+          <label><input type="radio" name="choice" value="a"> Oxygen</label>
+          <label><input type="radio" name="choice" value="b"> Carbon dioxide</label>
+          <label><input type="radio" name="choice" value="c"> Nitrogen</label>
+        </div>
+        <h2 style="margin-top:18px">2. Explain your answer in a sentence or two.</h2>
+        <label for="answer" class="hint">Use the word "because".</label>
+        <textarea id="answer" spellcheck="true"></textarea>
+      </section>
+      <aside class="card" id="checklist">
+        <h2>Checklist</h2>
+        <div class="score" id="score">0 / 0</div>
+        <ul class="checks" id="checks"></ul>
+      </aside>
+    </main>
+  </div>
+  <div class="result" id="result" role="dialog" aria-modal="true" aria-labelledby="r-title">
+    <div class="card">
+      <h2 id="r-title">Submitted</h2>
+      <div class="score" id="r-score"></div>
+      <p id="r-text"></p>
+      <button class="btn" id="r-back" type="button">Back to my work</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var PREVIEW_KEY = 'new-activity-preview';   // sessionStorage key: the preview submission for review.html
+      function $(id) { return document.getElementById(id); }
+      function now() { return S.clockBase + (Date.now() - S.clockStart); }
+
+      // ---- the task and its checklist: replace these --------------------
+      // Each check: id (stable, used by tests), label, std (the standard it
+      // shows evidence of), pts, hint (what to do when it fails), test(answers).
+      var CHECKS = [
+        { id: 'choice', label: 'Chose the right gas', std: 'Std 1.1', pts: 2, hint: 'Plants take in the gas that animals breathe out.', test: function (a) { return a.choice === 'b'; } },
+        { id: 'length', label: 'Explained in at least 8 words', std: 'Std 1.2', pts: 1, hint: 'Write a full sentence or two.', test: function (a) { return words(a.text) >= 8; } },
+        { id: 'because', label: 'Gave a reason with "because"', std: 'Std 1.2', pts: 1, hint: 'Use the word "because" to give your reason.', test: function (a) { return /\bbecause\b/i.test(a.text); } }
+      ];
+      function words(t) { return String(t || '').split(/\s+/).filter(function (w) { return w; }).length; }
+      function emptyAnswers() { return { choice: '', text: '' }; }
+      function readAnswers() {
+        var c = document.querySelector('input[name="choice"]:checked');
+        return { choice: c ? c.value : '', text: $('answer').value };
+      }
+      function showAnswers(a) {
+        var r = document.querySelectorAll('input[name="choice"]'), i;
+        for (i = 0; i < r.length; i++) r[i].checked = r[i].value === a.choice;
+        $('answer').value = a.text || '';
+      }
+      // --------------------------------------------------------------------
+
+      var S = { mode: null, answers: emptyAnswers(), log: [], clockBase: 0, clockStart: Date.now(), submitted: false,
+        armed: false, armTimer: null, submitting: false, retry: false, clip: '', showChecklist: true, maxScore: 0, typing: null };
+
+      // ---- grading -------------------------------------------------------
+      function grade() {
+        var earned = 0, total = 0, checks = [], i, c, pass;
+        for (i = 0; i < CHECKS.length; i++) {
+          c = CHECKS[i]; pass = !!c.test(S.answers);
+          total += c.pts; if (pass) earned += c.pts;
+          checks.push({ id: c.id, label: c.label, std: c.std, pts: c.pts, pass: pass, hint: c.hint });
+        }
+        return { checks: checks, earned: earned, total: total };
+      }
+      function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function renderChecks() {
+        var g = grade(), h = '', i, c;
+        for (i = 0; i < g.checks.length; i++) {
+          c = g.checks[i];
+          h += '<li><span class="ck' + (c.pass ? ' ok' : '') + '">' + (c.pass ? '&#10003;' : '') + '</span><span>' + esc(c.label) + ' (' + c.pts + ' pt' + (c.pts === 1 ? '' : 's') + ')' +
+            '<span class="std">' + esc(c.std) + '</span>' + (c.pass ? '' : '<span class="hint">' + esc(c.hint) + '</span>') + '</span></li>';
+        }
+        $('checks').innerHTML = h;
+        $('score').textContent = g.earned + ' / ' + g.total;
+        $('checklist').style.display = S.showChecklist ? '' : 'none';
+        updateSubmit();
+      }
+
+      // ---- edit history (replayed by review.html) ------------------------
+      // Each entry: { k: kind, t: ms since start, ... }. 'answer' entries carry
+      // the full answers after the change, so the replay is exact. Typing is
+      // coalesced into one entry per pause to keep the history small.
+      function logEntry(e) { e.t = now(); S.log.push(e); if (S.log.length > 2000) S.log.splice(1, S.log.length - 2000); }
+      function logAnswers(kind) {
+        var last = S.log[S.log.length - 1];
+        if (kind === 'type' && last && last.k === 'type' && now() - last.t < 2000) { last.a = copy(S.answers); last.t = now(); return; }
+        logEntry({ k: kind, a: copy(S.answers) });
+      }
+      function copy(o) { return JSON.parse(JSON.stringify(o)); }
+
+      // ---- saving: versioned state (content-patterns: versioned state) ----
+      // Every saved state carries STATE_VERSION. A later version of this
+      // package loads states saved by every earlier one through MIGRATIONS
+      // (one step per version) and never throws or discards: if a state
+      // cannot be migrated, it is kept whole under preservedOldState, sent
+      // with the next submission, and the student is told.
+      var STATE_VERSION = 1;
+      var MIGRATIONS = {
+        // 1: function (st) { st.answers.extra = ''; st.v = 2; return st; }
+      };
+      function migrate(st) {
+        var raw;
+        try { raw = copy(st); } catch (e) { raw = String(st); }
+        try {
+          if (!st || typeof st !== 'object') throw new Error('not an object');
+          if (st.v === undefined) st.v = 1;
+          if (st.v > STATE_VERSION) throw new Error('saved by a newer version (' + st.v + ')');
+          while (st.v < STATE_VERSION) {
+            if (!MIGRATIONS[st.v]) throw new Error('no migration from version ' + st.v);
+            st = MIGRATIONS[st.v](st);
+          }
+          if (!st.answers || typeof st.answers !== 'object') throw new Error('no answers');
+          st.answers = { choice: String(st.answers.choice || ''), text: String(st.answers.text || '') };
+          return { state: st };
+        } catch (e) {
+          return { state: null, preserved: { raw: raw, reason: e.message, at: new Date().toISOString() } };
+        }
+      }
+      var saveTimer = null;
+      function gatherState() {
+        var st = { v: STATE_VERSION, answers: S.answers, log: S.log, clock: now(), submitted: S.submitted };
+        if (S.preserved) st.preservedOldState = S.preserved;
+        return st;
+      }
+      function persist() {
+        if (S.mode !== 'live') return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function () { try { Zest.saveState(gatherState()); } catch (e) { /* ignore */ } }, 700);
+      }
+      // Returns 'restored', 'preserved' (old work kept but not usable) or ''.
+      function restoreState(saved) {
+        if (!saved) return '';
+        var m = migrate(saved);
+        if (!m.state) {
+          S.preserved = m.preserved;
+          logEntry({ k: 'load', note: 'earlier work kept, not restored: ' + m.preserved.reason });
+          persist();
+          return 'preserved';
+        }
+        var st = m.state;
+        S.answers = st.answers; S.log = Object.prototype.toString.call(st.log) === '[object Array]' ? st.log : []; S.submitted = !!st.submitted;
+        S.preserved = st.preservedOldState || null;
+        S.clockBase = +st.clock || 0; S.clockStart = Date.now();
+        logEntry({ k: 'load' });
+        showAnswers(S.answers);
+        return 'restored';
+      }
+      function changed(kind) { S.answers = readAnswers(); logAnswers(kind); renderChecks(); persist(); }
+
+      document.addEventListener('change', function (e) { if (e.target && e.target.name === 'choice') changed('choice'); });
+      $('answer').addEventListener('input', function () { changed('type'); });
+      // Outside-paste tracking: text copied inside the page is "in", anything else "out".
+      document.addEventListener('copy', function () { S.clip = String(window.getSelection ? window.getSelection() : ''); });
+      $('answer').addEventListener('paste', function (e) {
+        var t = (e.clipboardData && e.clipboardData.getData('text/plain')) || '';
+        if (!t) return;
+        var out = t !== S.clip;
+        logEntry(out ? { k: 'paste', src: 'out', len: t.length, x: t.slice(0, 160) } : { k: 'paste', src: 'in', len: t.length });
+      });
+
+      // ---- submit (two clicks, retry, attempt policy) ----------------------
+      function attempts() { try { return S.mode === 'live' && Zest.getAttempts ? Zest.getAttempts() : null; } catch (e) { return null; } }
+      function updateSubmit() {
+        var b = $('submit');
+        if (S.submitting || S.armed) return;
+        var att = attempts(), locked = S.submitted && att && att.canRetry === false;
+        b.disabled = !S.mode || !!locked || grade().earned === 0;
+        b.className = 'btn primary';
+        b.textContent = S.retry ? 'Retry submit' : locked ? 'Submitted' : S.submitted ? 'Submit again' : 'Submit';
+      }
+      $('submit').addEventListener('click', function () {
+        var b = this;
+        if (b.disabled || S.submitting) return;
+        if (!S.armed && !S.retry) {
+          S.armed = true; b.className = 'btn armed';
+          var g = grade(); b.textContent = 'Click again to submit (' + g.earned + '/' + g.total + ')';
+          S.armTimer = setTimeout(function () { S.armed = false; updateSubmit(); }, 4000);
+          return;
+        }
+        clearTimeout(S.armTimer); S.armed = false;
+        doSubmit();
+      });
+      function stats() {
+        var st = { timeSpentMs: now(), edits: 0, pastesOut: 0, pastedChars: 0, pastes: [] }, i, e;
+        for (i = 0; i < S.log.length; i++) {
+          e = S.log[i];
+          if (e.k === 'type' || e.k === 'choice') st.edits++;
+          if (e.k === 'paste' && e.src === 'out') { st.pastesOut++; st.pastedChars += e.len; if (st.pastes.length < 20) st.pastes.push({ t: e.t, len: e.len, x: e.x }); }
+        }
+        return st;
+      }
+      function scaled(g) { var max = S.maxScore > 0 ? S.maxScore : g.total; return { score: Math.round(g.earned / g.total * max * 100) / 100, max: max }; }
+      function doSubmit() {
+        var g = grade(), sc = scaled(g), b = $('submit');
+        var art = { format: 'new-activity', formatVersion: STATE_VERSION, answers: S.answers, checks: g.checks, earned: g.earned, total: g.total, log: S.log, stats: stats(),
+          settings: { showChecklist: S.showChecklist, maxScore: S.maxScore }, submittedAt: new Date().toISOString() };
+        if (S.preserved) art.preservedOldState = S.preserved;
+        S.submitting = true; b.disabled = true; b.className = 'btn primary'; b.textContent = 'Submitting...';
+        $('submit-msg').className = 'banner err';
+        if (S.mode !== 'live') {
+          S.submitting = false;
+          try { sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({ score: sc.score, maxScore: sc.max, artifacts: art, submittedAt: art.submittedAt })); } catch (e) { /* ignore */ }
+          showResult(g, sc, 'preview');
+          updateSubmit();
+          return;
+        }
+        var p;
+        try { p = Zest.submitScore(sc.score, { maxScore: sc.max, artifacts: art, comment: 'Checklist ' + g.earned + ' of ' + g.total }); } catch (e) { p = null; }
+        if (!p || !p.then) { failed('Could not reach Canvas'); return; }
+        p.then(function (res) {
+          S.submitting = false;
+          if (res && res.success) {
+            S.retry = false; S.submitted = true;
+            try { Zest.saveState(gatherState()); } catch (e) { /* ignore */ }
+            showResult(g, sc, res.agsStatus || 'ok');
+            updateSubmit();
+          } else failed(res && res.error);
+        }, function (err) { failed(err && err.message); });
+      }
+      function failed(msg) {
+        S.submitting = false; S.retry = true; updateSubmit();
+        $('submit-msg').textContent = 'Not submitted yet' + (msg ? ' (' + msg + ')' : '') + '. Your work is safe. Click Retry submit.';
+        $('submit-msg').className = 'banner err show';
+      }
+      function showResult(g, sc, status) {
+        var t;
+        $('r-title').textContent = status === 'preview' ? 'Preview: not submitted' : 'Submitted';
+        $('r-score').textContent = (S.showChecklist || status === 'preview' ? g.earned + ' / ' + g.total : sc.score + ' / ' + sc.max);
+        if (status === 'preview') t = 'In Canvas the score goes to the gradebook and your teacher sees your work. Nothing was sent.';
+        else if (status === 'failed') t = 'Your work is saved. Canvas has not recorded the grade yet; it will update shortly, so there is no need to submit again.';
+        else if (status === 'skipped') t = 'Your work is saved. This page is not a graded assignment.';
+        else t = 'Your score is in the gradebook. You can keep improving your work and submit again.';
+        $('r-text').textContent = t;
+        $('result').className = 'result show';
+      }
+      $('r-back').addEventListener('click', function () { $('result').className = 'result'; });
+
+      // ---- start over (two clicks) -----------------------------------------
+      var resetArmed = null;
+      $('btn-reset').addEventListener('click', function () {
+        var b = this;
+        if (!resetArmed) {
+          b.textContent = 'Click again to start over'; b.className = 'btn armed';
+          resetArmed = setTimeout(function () { resetArmed = null; b.textContent = 'Start over'; b.className = 'btn'; }, 4000);
+          return;
+        }
+        clearTimeout(resetArmed); resetArmed = null; b.textContent = 'Start over'; b.className = 'btn';
+        fresh(); showAnswers(S.answers); renderChecks();
+        if (S.mode === 'live') { try { Zest.clearState(); } catch (e) { /* ignore */ } }
+      });
+
+      // ---- full screen -----------------------------------------------------
+      function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+      function fsNote(msg) { var n = $('fs-note'); n.textContent = msg; n.className = 'banner info show'; setTimeout(function () { n.className = 'banner info'; }, 8000); }
+      var NO_FS = 'Full screen isn’t allowed here; ask your teacher to turn on Fullscreen in the Zest settings.';
+      $('btn-fs').addEventListener('click', function () {
+        if (fsElement()) { var x = document.exitFullscreen || document.webkitExitFullscreen; try { var q = x && x.call(document); if (q && q.catch) q.catch(function () {}); } catch (e) { /* ignore */ } return; }
+        if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { fsNote(NO_FS); return; }
+        var el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+        try { var p = req.call(el); if (p && p.catch) p.catch(function () { fsNote(NO_FS); }); } catch (e) { fsNote(NO_FS); }
+      });
+      function onFs() {
+        $('btn-fs').textContent = fsElement() ? 'Exit full screen' : 'Full screen';
+        if (S.mode) { logEntry({ k: 'fs', on: !!fsElement() }); persist(); }
+      }
+      document.addEventListener('fullscreenchange', onFs);
+      document.addEventListener('webkitfullscreenchange', onFs);
+
+      // ---- start-up: preview (no Canvas context after 1.2 s) or live ------
+      function fresh() { S.answers = emptyAnswers(); S.log = []; S.clockBase = 0; S.clockStart = Date.now(); S.submitted = false; S.retry = false; }
+      function params(live) {
+        var show = true, max = 0;
+        if (live) { try { show = Zest.getParameter('showChecklist', true); max = Zest.getParameter('maxScore', 0); } catch (e) { /* defaults */ } }
+        S.showChecklist = !(show === false || show === 'false');
+        S.maxScore = Math.max(0, +max || 0);
+      }
+      function startPreview() {
+        if (S.mode) return;
+        S.mode = 'preview'; params(false); fresh();
+        $('preview-banner').className = 'banner preview show';
+        $('sync').className = 'pill show'; $('sync-dot').className = 'dot preview'; $('sync-text').textContent = 'Preview';
+        showAnswers(S.answers); renderChecks();
+      }
+      function startLive() {
+        if (S.mode === 'live') return;
+        S.mode = 'live'; params(true); fresh();
+        $('preview-banner').className = 'banner preview';
+        $('result').className = 'result';
+        var labels = { synced: 'Saved', dirty: 'Saving soon', syncing: 'Saving...', error: 'Offline: saved on this device', expired: 'Reopen from Canvas to keep saving' };
+        $('sync').className = 'pill show';
+        Zest.onSyncStatus(function (s) { $('sync-dot').className = 'dot ' + s; $('sync-text').textContent = labels[s] || s; });
+        showAnswers(S.answers); renderChecks();
+        Zest.loadState().then(function (st) {
+          if (S.log.length) return;
+          var how = restoreState(st);
+          if (!how) return;
+          renderChecks();
+          if (how === 'preserved') $('restored-banner').textContent = 'This activity was updated and your earlier work could not be opened in it. It is kept safely and your teacher can see it; you can start again here.';
+          $('restored-banner').className = 'banner restored show';
+          if (how === 'preserved') return;
+          setTimeout(function () { $('restored-banner').className = 'banner restored'; }, 5000);
+        }, function () { /* nothing saved */ });
+      }
+      Zest.onReady(function () { startLive(); });
+      setTimeout(function () { if (!S.mode && !Zest.isReady()) startPreview(); }, 1200);
+    })();
+  </script>
+</body>
+</html>

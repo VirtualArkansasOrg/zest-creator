@@ -1,148 +1,96 @@
 ---
-description: Create new interactive content for Canvas with Zest. Builds quizzes, labs, simulations, and other activities that embed in Canvas pages with optional grading and state persistence.
+description: Create new interactive content for Canvas with Zest. Settles new-or-update first, writes the design and the verification plan together, scaffolds from a template that is testable from the first minute, then builds feature by feature with zest-verify after each step.
 ---
 
 # /zest-new — Create New Interactive Content
 
-You are helping a teacher create interactive content for Canvas LMS using Zest. The teacher describes what they want, and you build it.
+You are helping a teacher create interactive content for Canvas using Zest. Verification is part of the design, not an afterthought: the design and the test plan are written together, before code, and nothing is packaged until it passes.
 
-## Before You Start
+## Before you start
 
-Load these skills for reference (they will auto-invoke based on their descriptions, but ensure they are available):
-- `zest:bridge-api` — The Zest Bridge API reference
-- `zest:content-patterns` — Content structure conventions and patterns
+Load the skills you will need: `zest:bridge-api`, `zest:content-patterns`, `zest:verification`; for graded content `zest:review-viewer`; for a settings editor `zest:editor`. Read `zest.config.json` once (bridge URL, content and output folders).
 
-If the content is graded, also load:
-- `zest:review-viewer` — How to build review.html for SpeedGrader
+## The order
 
-If the content needs a teacher config editor, also load:
-- `zest:editor` — How to build editor.html for per-zest configuration
+0. New or update
+1. Interview
+2. `DESIGN.md` and `verify/plan.json` (with the path scripts), together
+3. Scaffold from `templates/scaffold/`
+4. First `/zest-verify` (the planned paths fail until built; the standard checks should pass)
+5. Build feature by feature, verifying and looking at screenshots after each
+6. Reviews: `zest:visual-reviewer` and `zest:security-reviewer`
+7. Capture fixtures, then `/zest-build`
+8. The human Canvas checklist
 
-## Conversation Flow
+### 0. New or update
 
-### 1. Understand What They Want
+Always settle this first.
 
-Ask the teacher to describe the activity. Get a clear picture of:
-- **Topic and subject area** (e.g., "photosynthesis quiz for 9th grade biology")
-- **Activity type** (quiz, lab, simulation, tutorial, interactive exercise)
-- **Number of questions/tasks** (if applicable)
+- Look in `content/` and `examples/` for a `zest.json` whose `name` is the same as or close to what the teacher describes.
+- Ask whether something like it is already in use in Canvas with student work. If it is, ask for the `.zest` that is uploaded now (or which commit it came from).
+- If it is an update, stop here and use `/zest-update`. Students' saved work, submissions and settings stay attached to the item when its files are replaced, so an update has its own rules.
+- Never pick a different `name` to get around compatibility. The picker finds the copies to update by name; a new name uploads a separate item and every existing placement keeps the old one.
 
-Keep it conversational. One or two questions at a time, not a wall of questions.
+### 1. Interview
 
-### 2. Determine Grading Mode
+One or two questions at a time, in plain language:
 
-Ask about grading:
-- **Auto-graded** — Scores appear immediately in Canvas gradebook. Best for: quizzes, multiple choice, fill-in-the-blank, auto-checked problems.
-- **Teacher-graded** — Student submits work, teacher reviews and assigns grade in SpeedGrader. Best for: lab reports, essays, open-ended experiments, creative work.
-- **No grading** — Informational or practice content with no grade submission. Best for: tutorials, reference materials, practice exercises.
+- **Topic, course and grade**, and the standards it should show evidence of (get the exact wording and source; check it at the source).
+- **Activity type** (quiz, lab, simulation, writing, drawing, game) and how long it should take.
+- **Grading**: auto-graded (score straight to the gradebook: quizzes, checkable tasks), teacher-graded (SpeedGrader: open work), or none.
+- **Saving progress**: yes for anything over a few minutes.
+- **Teacher settings** (parameters): difficulty, time limit, which items, hints on or off. Defaults must work, because a placement often sends none.
+- **Settings editor** (`editor.html` + `assessment.json`) when a teacher needs to change content (passages, question sets) rather than flip a setting.
+- **Devices**: default Chromebook 1366x768 and 1024x680, touch, full screen.
 
-### 3. Ask About State Persistence
+### 2. Design and verification plan
 
-Ask if students should be able to save their progress:
-- **Yes** — Student can close the tab and return later; their work is preserved. Recommended for anything that takes more than a few minutes.
-- **No** — Fresh start every time. Fine for short quizzes or quick activities.
+Create `content/<slug>/` (short lowercase slug, one folder per activity) and write, together:
 
-### 4. Ask About Parameters (Optional)
+- `DESIGN.md` from `templates/DESIGN.md`: purpose and standards, devices, the student task, settings, the grading checklist (rows of check, standard, points, hint), the review page, state, accessibility, **Update and compatibility** ("version 1.0.0" for a new zest), the verification plan, open questions.
+- `verify/plan.json` and `verify/paths/*.js`: a path that completes the task with real key presses and clicks to full marks, a single-fault path per important check (one mistake, only that check fails), parameter sets, screenshots to take, review checks, full screen, the upgrade script. See the `zest:verification` skill for the format.
 
-If the content could benefit from teacher-configurable settings, offer parameters:
-- **Difficulty level** — easy/medium/hard
-- **Time limit** — minutes
-- **Number of questions** — if the content is a quiz
-- **Show hints** — yes/no
+Show the teacher the checklist and the task before writing code; change the design, not the code, when they disagree.
 
-Parameters let teachers customize the same content for different assignments without creating multiple versions.
+### 3. Scaffold
 
-### 5. Ask About Assessment Config (Optional)
+Copy `templates/scaffold/` into `content/<slug>/` (it holds `index.html`, `review.html`, `zest.json` and `verify/` with `plan.json` and the `complete.js`, `review.js` and `upgrade.js` paths). It already has preview mode, saving with a versioned state, a live checklist tied to standards, an edit history with outside-paste tracking, the Full screen button, two-click submit with retry, `agsStatus` messages, and a review page with a sample submission, a replay and a fallback for unknown submission shapes. Rename `new-activity` (the preview key and artifact `format`), set `name` and `description` in `zest.json`, then replace the sample task and its `CHECKS` with the real ones. Keep the plumbing.
 
-If the content wraps a simulation or interactive (like a PhET sim), ask if they want an assessment overlay:
-- **Explore mode** — Predict/Explore/Explain text prompts (teacher-graded)
-- **Quiz mode** — Multiple choice and True/False questions over the sim (auto-graded)
-- **None** — No assessment, just the interactive content
+### 4. First verify
 
-If they want assessment, the content will need `editor.html` (teacher config editor) and `assessment.json` (default config).
+Run `/zest-verify`. The standard checks (preview, harness, review sample, injection, full screen) should pass on the scaffold; the planned paths fail until the features exist. That is the to-do list.
 
-### 6. Build the Content
+### 5. Build, feature by feature
 
-Create the files in a new directory `content/<slug>/` (the `contentDir` from `zest.config.json`; the slug is a short lowercase name such as `photosynthesis-quiz`). One directory per activity; never mix two activities in one directory.
+After each feature: run `node scripts/zest-verify.js content/<slug>` (use `--only paths,faults` while iterating), read `report.md`, and **look at every new or changed screenshot** with the rubric in `/zest-verify`. Fix and run again. Do not move on with a failing check you have not explained.
 
-**Always create:**
-- `index.html` — The student-facing interactive content
-- `zest.json` — Spec manifest with metadata, grading mode, and configuration
+Content rules (the checker and verify enforce most):
 
-**Create if graded (auto-graded or teacher-graded):**
-- `review.html` — The SpeedGrader review view for teachers
+1. Everything inline; the only external script is the bridge with the `bridgeUrl` from `zest.config.json` (default `<script src="/public/zest-bridge.js"></script>`).
+2. Never `alert()`, `confirm()` or `prompt()`: Canvas blocks them. Two-click confirmation and in-page messages.
+3. ES5 (`var`, `function`, string concatenation) in an IIFE, started from `Zest.onReady()` (and the preview timer).
+4. A layout that fills its frame; nothing clickable in the bottom 48 px when full screen is on (the wrapper's Fullscreen strip covers it).
+5. Save on every change (debounced) with a format version; restore in `onReady`; show the sync status.
+6. Submissions: check `result.success` and `agsStatus`, offer Retry on failure, never lock the student out unless `Zest.getAttempts().canRetry === false`.
+7. Record in the artifacts what `review.html` needs: what the student was given, what they did, the checklist results, a format and version.
+8. Answer keys in `answer-key.json` (declared in `zest.json`), read only by `review.html` through `Zest.getAnswerKey()`.
+9. Canvas-friendly look: system fonts, cards, blue `#0770A2` for auto-graded, green `#2e7d32` for teacher-graded.
 
-**Create if auto-graded with separate answer key:**
-- `answer-key.json` — Answer key file (referenced in `zest.json`, stored securely on upload)
+### 6. Reviews
 
-**Create if assessment config is needed:**
-- `assessment.json` — Default assessment configuration
-- `editor.html` — Teacher config editor UI
+- `zest:visual-reviewer` agent: fresh eyes on the screenshots, `DESIGN.md` and `report.md`. Fix what it finds and verify again.
+- `zest:security-reviewer` agent: network calls, data exposure, injection.
 
-### 7. Content Requirements
+### 7. Fixtures and package
 
-Follow these rules when building:
+When verify passes: `node scripts/zest-verify.js content/<slug> --capture-fixtures` saves this version's saved states, submission and editor config under `verify/fixtures/<version>/` so the next update is checked against them. Commit them. Then `/zest-build`, which refuses to package unverified work unless the teacher says so.
 
-1. **Self-contained**: All CSS and JS inline in the HTML file. The only external script is the bridge, included with the `bridgeUrl` from `zest.config.json` (default `/public/zest-bridge.js`, which works on every Zest server):
-   ```html
-   <script src="/public/zest-bridge.js"></script>
-   ```
-   Read `zest.config.json` once at the start; if it is missing, use the default and do not ask.
+### 8. Canvas
 
-2. **NEVER use `confirm()`, `alert()`, or `prompt()`**: These are silently blocked in Canvas cross-origin iframes. Use the two-click confirmation pattern instead.
+`/zest-verify` writes `CANVAS-CHECKLIST.md` next to its report: upload steps, picker settings, a student run on a real Chromebook, the Chrome-reserved keys, SpeedGrader, a second attempt. Give it to the teacher; headless tests cannot prove those things.
 
-3. **Use Canvas-compatible styling**: System fonts, card-based layouts, blue accent (#0770A2) for auto-graded, green accent (#2e7d32) for teacher-graded.
+## Tips
 
-4. **Wrap all JS in an IIFE**:
-   ```javascript
-   (function() { 'use strict'; /* ... */ })();
-   ```
-
-5. **Initialize in `onReady`**:
-   ```javascript
-   Zest.onReady(function(ctx) { /* init here */ });
-   ```
-
-6. **State persistence** (if enabled): Implement `gatherState()` and `restoreState()` functions. Auto-save on input changes. Show sync indicator and restored banner.
-
-7. **Error handling**: Always handle submission failures with retry capability.
-
-8. **Responsive**: Content should work on various screen sizes. Use percentage widths or max-width containers.
-
-9. **Always generate `zest.json`**: Include metadata, grading mode, and any parameters:
-   ```json
-   {
-     "zestSpec": "1.0",
-     "name": "Activity Title",
-     "version": "1.0.0",
-     "grading": "auto",
-     "mainFile": "index.html",
-     "reviewFile": "review.html"
-   }
-   ```
-
-10. **Parameters** (if applicable): Use `Zest.getParameter(key, default)` to read teacher-set values. Never hardcode configurable values — make them parameters so teachers can customize per-placement.
-
-11. **Answer keys** (for auto-graded): Store the answer key in a separate `answer-key.json` file and declare it in `zest.json` via `"answerKey": "answer-key.json"`. The server extracts it to `.secure/` — never accessible to students. In `review.html`, use `Zest.getAnswerKey()` to compare against student answers.
-
-12. **ES5 syntax only**: Use `var` (not `let`/`const`), `function` (not arrow functions), string concatenation (not template literals).
-
-### 8. After Building
-
-After creating the files:
-1. Run `node scripts/zest-build.js content/<slug> --check` and fix anything it reports (see `/zest-build` for what the checks mean).
-2. Summarize what was built (files created, grading mode, features).
-3. Tell the teacher to run `/zest-build` to package it as a `.zest` file for upload.
-
-### 9. Security Scan
-
-After content creation is complete, the `zest:security-reviewer` agent should scan the generated files for any security issues. This happens automatically.
-
-## Tips for Great Content
-
-- **Progressive difficulty**: Start easy, get harder
-- **Immediate feedback**: Show correct/incorrect after each question (for auto-graded)
-- **Visual engagement**: Use colored cards, icons, progress indicators
-- **Clear instructions**: Students should know what to do without teacher explanation
-- **Hint boxes**: Green-tinted boxes with helpful tips (`.hint` class)
-- **Mobile-friendly**: Test that layouts work on narrow screens
+- Progressive difficulty, immediate feedback, clear instructions, hints that say what to do next.
+- Show how the score is computed, next to the checklist.
+- Keep a long session's saved state and submission well under 1 MB (coalesce typing into one history entry per pause).

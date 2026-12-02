@@ -18,6 +18,8 @@ my-content/
   answer-key.json    # Answer key (optional, declared in zest.json, stored securely)
   editor.html        # Teacher config editor (optional, declared in zest.json)
   assessment.json    # Default assessment config (optional, declared in zest.json)
+  DESIGN.md          # Design and acceptance (not packaged)
+  verify/            # plan.json, path scripts, fixtures (not packaged)
 ```
 
 Content is self-contained — all CSS and JS are inline in the HTML file. The only external dependency is the bridge script.
@@ -378,6 +380,18 @@ if (Zest.isReviewMode()) {
 ```
 
 The answer key file is extracted to `.secure/` during upload and is **never served to students**. It is only available server-side and in review mode.
+
+## Patterns From Verified Zests
+
+Every new zest starts from `templates/scaffold/`, which already implements these. Details and compact ES5 code:
+
+- [Preview mode and the sample submission](preview-mode.md): starts without Canvas after 1.2 s, banner, no server calls; review.html shows a made-up student. Makes every zest testable and screenshot-able.
+- [Versioned state and artifacts](versioned-state.md): format versions, a migration chain that never discards, a raw fallback in review. Required: updates replace files under students' saved work.
+- [Edit history, replay and outside-paste tracking](history-and-paste.md)
+- [Checklist grading tied to standards](checklist-grading.md): live checklist, points, hints, stable ids, never re-grade old work.
+- [Full screen](fullscreen.md): the permission, the in-app button with a graceful note, filling the screen, and the wrapper's 48 px strip that takes clicks.
+- [Chromebook keyboards](chromebook-keyboard.md): keys Chrome keeps, Search + top row for F keys, `event.code` for Ctrl+Shift+digit.
+- [Building a big zest from sources](source-build.md) (optional): `src/` to one inline ES5 file.
 
 ## Example Content
 

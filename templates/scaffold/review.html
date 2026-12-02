@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review: New Activity</title>
+  <script src="/public/zest-bridge.js"></script>
+  <!--
+    SpeedGrader view (zest-creator scaffold). Shows the submitted answers, the
+    checklist with standards, stats (time, edits, outside pastes) and a replay
+    of the edit history that must end exactly on the submitted answers.
+    Without a review context (opened directly) it shows a sample by a made-up
+    student, or the visitor's own preview submission. Every submitted value
+    is escaped.
+  -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #2d3b45; font-size: 15px; padding: 16px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .banner { display: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .banner.show { display: block; }
+    .banner.preview { background: #efeafc; color: #45367a; }
+    .banner.warn { background: #fdecea; color: #8a1c12; }
+    .card { background: #fff; border: 1px solid #dde3ea; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    h1 { font-size: 18px; margin: 0; } h2 { font-size: 15px; margin: 0 0 8px; }
+    .big { font-size: 28px; font-weight: 700; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .tile { background: #f8fafc; border-radius: 8px; padding: 10px; } .tile b { display: block; font-size: 20px; }
+    .tile span { font-size: 12px; color: #6b7a88; text-transform: uppercase; letter-spacing: .04em; }
+    .checks { list-style: none; padding: 0; margin: 0; } .checks li { padding: 6px 0; border-bottom: 1px solid #eef1f4; }
+    .ok { color: #1e7d3a; font-weight: 700; } .no { color: #b3261e; font-weight: 700; } .std { color: #6b7a88; font-size: 12px; }
+    .answer { white-space: pre-wrap; background: #f8fafc; border-radius: 8px; padding: 10px; min-height: 40px; }
+    .replay { display: flex; align-items: center; gap: 10px; } .replay input { flex: 1; }
+    #caption { font-size: 13px; color: #5b6b79; min-height: 18px; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner preview" id="preview-banner"><b id="pv-title">Sample submission (preview).</b> <span id="pv-text">In SpeedGrader this page shows the real student&rsquo;s work.</span></div>
+    <div class="banner warn" id="mismatch">The replay does not end on the submitted answers; the submitted answers below are what counts.</div>
+    <div class="card head"><div><h1>New Activity</h1><div id="who"></div></div><div class="big" id="score"></div></div>
+    <div class="card"><div class="tiles" id="tiles"></div></div>
+    <div class="grid">
+      <div>
+        <div class="card"><h2>Answers <span class="std" id="at-step"></span></h2><div id="answers"></div></div>
+        <div class="card"><h2>Replay</h2>
+          <div class="replay"><button type="button" id="play">Play</button><input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay position"></div>
+          <div id="caption"></div>
+        </div>
+      </div>
+      <div class="card"><h2>Checklist</h2><ul class="checks" id="checks"></ul></div>
+    </div>
+    <div class="card" id="pastes-card" style="display:none"><h2>Pasted from outside</h2><ul id="pastes"></ul></div>
+    <div class="card" id="raw-card" style="display:none"><h2 id="raw-title">Submitted data</h2><p class="std" id="raw-note"></p><pre id="raw" style="white-space:pre-wrap;font-size:12px;max-height:420px;overflow:auto"></pre></div>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      var PREVIEW_KEY = 'new-activity-preview';
+      var CHOICES = { a: 'Oxygen', b: 'Carbon dioxide', c: 'Nitrogen' };
+      function $(id) { return document.getElementById(id); }
+      function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      function num(n) { n = +n; return isFinite(n) ? n : 0; }
+      function mmss(ms) { var s = Math.round(num(ms) / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+      var shown = null, art = null, steps = [], timer = null;
+
+      function renderAnswers(a, label) {
+        a = a || {};
+        $('answers').innerHTML = '<p><b>1.</b> ' + esc(CHOICES[a.choice] || a.choice || '(no answer)') + '</p><p><b>2.</b></p><div class="answer">' + esc(a.text || '') + '</div>';
+        $('at-step').textContent = label || '';
+      }
+      function caption(e) {
+        var t = mmss(e.t) + ' ';
+        if (e.k === 'paste') return t + (e.src === 'out' ? 'Pasted ' + num(e.len) + ' characters from outside' : 'Pasted ' + num(e.len) + ' characters copied in the page');
+        if (e.k === 'fs') return t + (e.on ? 'Entered full screen' : 'Left full screen');
+        if (e.k === 'load') return t + 'Opened the activity again';
+        if (e.k === 'choice') return t + 'Chose an answer';
+        if (e.k === 'type') return t + 'Typed';
+        return t + esc(e.k);
+      }
+      // The answers after step i: the last 'answer'-carrying entry up to i.
+      function answersAt(i) { var a = { choice: '', text: '' }, j; for (j = 0; j <= i && j < steps.length; j++) if (steps[j].a) a = steps[j].a; return a; }
+      function showStep(i) {
+        $('scrub').value = i;
+        if (!steps.length) { renderAnswers(art.answers, ''); return; }
+        renderAnswers(answersAt(i), 'step ' + (i + 1) + ' of ' + steps.length);
+        $('caption').textContent = caption(steps[i]);
+      }
+      $('scrub').addEventListener('input', function () { showStep(+this.value); });
+      $('play').addEventListener('click', function () {
+        if (timer) { clearInterval(timer); timer = null; this.textContent = 'Play'; return; }
+        var i = +$('scrub').value >= steps.length - 1 ? 0 : +$('scrub').value, b = this;
+        b.textContent = 'Pause';
+        timer = setInterval(function () { showStep(i); i++; if (i >= steps.length) { clearInterval(timer); timer = null; b.textContent = 'Play'; } }, 600);
+      });
+
+      // Artifacts carry format + formatVersion. Each version this review page
+      // knows gets a renderer; anything else (an older shape nobody wrote a
+      // renderer for, a newer one, garbage) is shown raw, escaped, so the
+      // teacher still sees the work. Never re-grade old submissions here.
+      var KNOWN = { 1: true };
+      function rawView(title, note, data) {
+        $('raw-card').style.display = '';
+        $('raw-title').textContent = title;
+        $('raw-note').textContent = note;
+        var txt; try { txt = JSON.stringify(data, null, 2); } catch (e) { txt = String(data); }
+        $('raw').textContent = txt && txt.length > 200000 ? txt.slice(0, 200000) + '\n...' : txt;
+      }
+      function load(sub) {
+        var a = (sub && sub.artifacts) || {};
+        var ver = a.formatVersion === undefined ? 1 : a.formatVersion;
+        if (a.format !== undefined && a.format !== 'new-activity' || !KNOWN[ver]) {
+          $('who').innerHTML = '<b>' + esc(sub.userName || 'Student') + '</b>';
+          $('score').textContent = sub.score === null || sub.score === undefined ? '' : num(sub.score) + ' / ' + num(sub.maxScore);
+          rawView('Submitted data', 'This submission was made with a version of the activity this page does not know (format ' + String(a.format) + ', version ' + String(ver) + '). Here is everything it contains.', a);
+          return;
+        }
+        if (a.preservedOldState) rawView('Earlier work kept from before an update', 'The activity was updated while this student had work saved, and that work could not be opened in the new version (' + String(a.preservedOldState.reason || '') + '). It is shown here as it was saved.', a.preservedOldState.raw);
+        loadV1(sub);
+      }
+      function loadV1(sub) {
+        art = (sub && sub.artifacts) || {};
+        steps = Object.prototype.toString.call(art.log) === '[object Array]' ? art.log.filter(function (e) { return e && typeof e === 'object'; }) : [];
+        var checks = Object.prototype.toString.call(art.checks) === '[object Array]' ? art.checks : [];
+        var st = art.stats || {};
+        $('who').innerHTML = '<b>' + esc(sub.userName || 'Student') + '</b> &middot; submitted ' + esc(sub.submittedAt ? new Date(sub.submittedAt).toLocaleString() : '?');
+        $('score').textContent = num(art.earned) + ' / ' + num(art.total);
+        $('tiles').innerHTML = '<div class="tile"><span>Time spent</span><b>' + esc(mmss(st.timeSpentMs)) + '</b></div><div class="tile"><span>Edits</span><b>' + num(st.edits) +
+          '</b></div><div class="tile"><span>Outside pastes</span><b>' + num(st.pastesOut) + '</b></div><div class="tile"><span>Pasted characters</span><b>' + num(st.pastedChars) + '</b></div>';
+        var h = '', i, c;
+        for (i = 0; i < checks.length; i++) { c = checks[i] || {}; h += '<li><span class="' + (c.pass ? 'ok' : 'no') + '">' + (c.pass ? '&#10003;' : '&#10007;') + '</span> ' + esc(c.label) + ' (' + num(c.pts) + ') <span class="std">' + esc(c.std) + '</span></li>'; }
+        $('checks').innerHTML = h;
+        var pastes = Object.prototype.toString.call(st.pastes) === '[object Array]' ? st.pastes : [];
+        $('pastes-card').style.display = pastes.length ? '' : 'none';
+        $('pastes').innerHTML = pastes.map(function (p) { return '<li>' + esc(mmss(p && p.t)) + ': ' + num(p && p.len) + ' characters: &ldquo;' + esc(p && p.x) + '&rdquo;</li>'; }).join('');
+        $('scrub').max = Math.max(0, steps.length - 1);
+        // The replay must end exactly on what was submitted.
+        var end = steps.length ? answersAt(steps.length - 1) : art.answers;
+        $('mismatch').className = 'banner warn' + (JSON.stringify(end) === JSON.stringify(art.answers) ? '' : ' show');
+        showStep(Math.max(0, steps.length - 1));
+      }
+
+      function sample() {
+        var log = [{ k: 'choice', t: 4000, a: { choice: 'a', text: '' } }, { k: 'choice', t: 9000, a: { choice: 'b', text: '' } },
+          { k: 'type', t: 30000, a: { choice: 'b', text: 'Plants take in carbon dioxide to make sugar.' } },
+          { k: 'paste', t: 41000, src: 'out', len: 23, x: 'light energy from the sun' },
+          { k: 'type', t: 52000, a: { choice: 'b', text: 'Plants take in carbon dioxide to make sugar, using light energy from the sun.' } }];
+        return { userName: 'Avery Student', submittedAt: '2026-11-18T14:37:00Z', artifacts: { format: 'new-activity', formatVersion: 1, answers: log[4].a, log: log, earned: 3, total: 4,
+          checks: [{ id: 'choice', label: 'Chose the right gas', std: 'Std 1.1', pts: 2, pass: true }, { id: 'length', label: 'Explained in at least 8 words', std: 'Std 1.2', pts: 1, pass: true }, { id: 'because', label: 'Gave a reason with "because"', std: 'Std 1.2', pts: 1, pass: false }],
+          stats: { timeSpentMs: 61000, edits: 4, pastesOut: 1, pastedChars: 23, pastes: [{ t: 41000, len: 23, x: 'light energy from the sun' }] } } };
+      }
+
+      Zest.onReady(function () {
+        if (shown === 'live') return;
+        shown = 'live';
+        $('preview-banner').className = 'banner preview';
+        if (!Zest.isReviewMode()) { $('answers').textContent = 'This page is for SpeedGrader.'; return; }
+        var sub = Zest.getSubmission();
+        if (!sub) { $('answers').textContent = 'No submission yet from this student.'; return; }
+        load(sub);
+      });
+      setTimeout(function () {
+        if (shown || Zest.isReady()) return;
+        shown = 'preview';
+        $('preview-banner').className = 'banner preview show';
+        var mine = null;
+        try { mine = JSON.parse(sessionStorage.getItem(PREVIEW_KEY) || 'null'); } catch (e) { mine = null; }
+        if (mine && mine.artifacts) { $('pv-title').textContent = 'Your preview submission.'; $('pv-text').textContent = 'What a teacher sees in SpeedGrader.'; mine.userName = 'You (preview)'; load(mine); }
+        else load(sample());
+      }, 1200);
+    })();
+  </script>
+</body>
+</html>
