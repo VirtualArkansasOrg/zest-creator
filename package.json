@@ -1,0 +1,17 @@
+{
+  "name": "zest-creator",
+  "private": true,
+  "description": "Workspace for building and verifying Zest content packages",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/zest-build.js",
+    "check": "node scripts/zest-build.js --check",
+    "verify": "node scripts/zest-verify.js",
+    "serve": "node scripts/zest-serve.js",
+    "sync": "node scripts/sync-claude.js && node scripts/sync-bridge.js --check"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
