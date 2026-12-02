@@ -1,0 +1,106 @@
+{
+  "$comment": "Verification plan for zest-verify (see skills/verification). This version has no preview mode, so it only starts inside the wrapper (harness). It saves every 10 s, so the restore check waits for a quiet 11 s. 3.1.3 is in use in Canvas: its fixtures (verify/fixtures/3.1.3) were captured from git.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "ready": "#typing-input",
+  "restore": {
+    "quietMs": 11000
+  },
+  "paths": [
+    {
+      "name": "complete",
+      "script": "paths/type-passage.js",
+      "expect": {
+        "score": 100,
+        "maxScore": 100,
+        "artifacts": {
+          "completed": true,
+          "accuracy": 100,
+          "errors": 0
+        }
+      }
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "typos",
+      "script": "paths/type-passage.js",
+      "options": {
+        "typoEvery": 20
+      },
+      "expect": {
+        "score": {
+          "min": 85,
+          "max": 95
+        },
+        "artifacts": {
+          "completed": false
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "typing",
+      "path": "complete",
+      "at": "half"
+    },
+    {
+      "name": "confirm",
+      "path": "complete",
+      "at": "confirm"
+    },
+    {
+      "name": "submitted",
+      "path": "complete",
+      "at": "submitted"
+    }
+  ],
+  "review": {
+    "expectText": [
+      "Lake Trip"
+    ]
+  },
+  "fullscreen": {
+    "button": "#btn-fullscreen",
+    "fill": "#app"
+  },
+  "editor": {
+    "ready": "body"
+  },
+  "upgrade": {
+    "versionsInUse": [
+      "3.1.3"
+    ],
+    "script": "paths/upgrade.js",
+    "expect": {
+      "mid": {
+        "artifacts": {
+          "completed": true,
+          "accuracy": 100
+        }
+      },
+      "complete": {
+        "artifacts": {
+          "completed": true,
+          "accuracy": 100
+        }
+      }
+    }
+  },
+  "server": {
+    "probe": [
+      "#state-pill",
+      "#stat-progress",
+      "#progress-chars"
+    ]
+  }
+}
