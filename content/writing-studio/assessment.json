@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "title": "Should high schools start later?",
+  "instructions": "Write an argument essay that answers the question: **Should high schools start later in the morning?**\n\nTake a clear position and support it with reasons and evidence. Use at least one of the sources below, and answer at least one argument from the other side.\n\n- Plan your ideas in Brainstorm and Outline.\n- Write your Draft, then improve it in Revise.\n- Finish with the Reflection questions.\n\nYour teacher grades the final essay with the class rubric.",
+  "timeGuidance": "Plan on about two class periods: one for planning and drafting, one for revising and reflecting.",
+  "sources": [
+    {
+      "title": "Source A: Teens and sleep",
+      "text": "Written for this activity from published health guidance.\n\nSleep experts recommend that teenagers get 8 to 10 hours of sleep each night. During puberty, the body's internal clock shifts later, so many teens do not feel sleepy until about 11 p.m. When the first bell rings early, many students get far less sleep than they need.\n\nIn 2014 the American Academy of Pediatrics recommended that middle and high schools start at 8:30 a.m. or later. Not getting enough sleep is linked to trouble paying attention, lower mood, and a higher risk of car crashes among teen drivers."
+    },
+    {
+      "title": "Source B: When a district changed its schedule",
+      "text": "Written for this activity from a published study.\n\nIn 2016, the public high schools in Seattle moved their start time from 7:50 a.m. to 8:45 a.m. Researchers who studied students before and after the change found that students slept about half an hour more on school nights. At one of the schools studied, first-period attendance and tardiness improved.\n\nChanging start times is not simple. Districts have to change bus routes, which can cost money. After-school sports, jobs, and family schedules can be affected, and some parents depend on older students to watch younger brothers and sisters after school."
+    }
+  ],
+  "stages": {
+    "brainstorm": {
+      "on": true,
+      "minNotes": 5,
+      "minWords": 15,
+      "minSourced": 0,
+      "minKinds": 0
+    },
+    "outline": {
+      "on": true,
+      "minWords": 20,
+      "minMainPoints": 2,
+      "requireStructure": false,
+      "requireCounter": false
+    },
+    "draft": {
+      "on": true,
+      "minWords": 150
+    },
+    "revise": {
+      "on": true,
+      "minChangedWords": 15
+    },
+    "reflect": {
+      "on": true,
+      "minWords": 8
+    }
+  },
+  "wordRange": {
+    "min": 200,
+    "max": 800
+  },
+  "paste": {
+    "mode": "placement",
+    "limitPercent": 10,
+    "limitChars": 0,
+    "showMeter": "placement",
+    "citedCount": true
+  },
+  "reflectionQuestions": [
+    "What was hardest to write and why?",
+    "What did you change in revision, and why?"
+  ],
+  "accommodation": {
+    "on": false,
+    "note": ""
+  },
+  "categories": {
+    "preset": "argument",
+    "studentEdit": true
+  }
+}

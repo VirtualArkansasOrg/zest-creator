@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review: Writing Studio</title>
+  <script src="/public/zest-bridge.js"></script>
+  <!--
+    Writing Studio teacher review (SpeedGrader). Built from src/ by build.js.
+    Shows the final essay with where its text came from, every stage, a
+    keystroke replay, flags that are worth a conversation (never verdicts),
+    oral check-in questions, the paste log and what the student was told.
+    Every submitted value is escaped. Opened directly it shows a sample.
+  -->
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f4f5f2; color: #24302b; font-size: 15px; padding: 14px 14px 56px; }
+    button { font: inherit; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .banner { display: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
+    .banner.show { display: block; }
+    .banner.preview { background: #efeafc; color: #45367a; }
+    .banner.warn { background: #fdecea; color: #8a1c12; }
+    .card { background: #fff; border: 1px solid #dfe3dc; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2e7d32; }
+    h1 { font-size: 19px; margin: 2px 0 4px; } h2 { font-size: 15px; margin: 0 0 8px; } h3 { font-size: 14px; margin: 12px 0 4px; }
+    .muted { color: #66736c; font-size: 13px; }
+    .done-pill { background: #e8f5e9; color: #1b5e20; border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+    .tile { background: #f7f9f6; border-radius: 8px; padding: 8px 10px; }
+    .tile b { display: block; font-size: 18px; } .tile span { font-size: 11px; color: #66736c; text-transform: uppercase; letter-spacing: .04em; }
+    .tile.alert { background: #fff4e5; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid #e3e7e1; margin: -4px 0 10px; }
+    .tab { border: 0; background: none; padding: 7px 10px; cursor: pointer; color: #3b4741; border-bottom: 3px solid transparent; font-weight: 600; font-size: 14px; }
+    .tab[aria-selected="true"] { color: #1b5e20; border-bottom-color: #2e7d32; }
+    .essay { font-family: Charter, 'Noto Serif', Georgia, Cambria, serif; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .essay.box { max-height: 520px; overflow: auto; background: #fcfdfb; border: 1px solid #eef1ec; border-radius: 8px; padding: 10px 14px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .btn { font-weight: 600; font-size: 13px; border-radius: 8px; padding: 6px 12px; border: 1px solid #c8cfc6; background: #fff; color: #24302b; cursor: pointer; min-height: 34px; }
+    .btn[aria-pressed="true"] { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #3b4741; }
+    .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+    .pv-p { background: #ffd7a8; } .pv-i { background: #e5d4ff; } .pv-d { background: #efe5ff; } .pv-b { background: #fff176; } .pv-q { background: #cfe8ff; } .pv-m { text-decoration: underline dotted #7b8a83; }
+    .nohl .pv-p, .nohl .pv-i, .nohl .pv-d, .nohl .pv-b, .nohl .pv-q { background: none; } .nohl .pv-m { text-decoration: none; }
+    ins { background: #d9f2dc; text-decoration: none; } del { background: #fbdcd9; color: #7a2a22; }
+    .ol-row { margin: 6px 0; } .ol-row b { color: #2e7d32; }
+    .q { font-weight: 600; margin-top: 10px; }
+    .replay-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .replay-ctl select { font: inherit; font-size: 13px; padding: 5px; border-radius: 8px; border: 1px solid #c8cfc6; min-height: 34px; }
+    .track { position: relative; margin: 14px 0 2px; }
+    .track input { width: 100%; margin: 0; }
+    .markers { position: absolute; left: 8px; right: 8px; top: -9px; height: 8px; pointer-events: none; }
+    .mk { position: absolute; top: 0; width: 3px; height: 8px; border-radius: 1px; margin-left: -1px; }
+    .mk.paste { background: #ef6c00; } .mk.ins { background: #8e44ad; } .mk.refused { background: #c62828; } .mk.away { background: #90a4ae; } .mk.stage { background: #37474f; height: 5px; top: 3px; } .mk.session { background: #1e88e5; } .mk.mflag { background: #fbc02d; height: 12px; top: -4px; width: 5px; margin-left: -2px; }
+    .mk-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: #55615b; margin-top: 4px; }
+    .mk-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; }
+    #caption { font-size: 13.5px; color: #24302b; min-height: 20px; margin-top: 6px; font-weight: 600; }
+    #caption.burst { color: #8a5a00; }
+    .rv-head { display: flex; justify-content: space-between; font-size: 12px; color: #66736c; margin-top: 8px; }
+    #replay-view { height: 300px; overflow: auto; background: #fcfdfb; border: 1px solid #eef1ec; border-radius: 8px; padding: 10px 14px; font-size: 15px; }
+    .rc { display: inline-block; width: 2px; height: 1.1em; background: #c62828; vertical-align: text-bottom; margin: 0 -1px; animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: .2; } }
+    .rv-label { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 700; color: #2e7d32; text-transform: uppercase; letter-spacing: .05em; display: block; margin-top: 6px; }
+    .flag { display: block; width: 100%; text-align: left; background: #fffaf0; border: 1px solid #f1dcb0; border-left: 4px solid #f9a825; border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; cursor: pointer; color: inherit; }
+    .flag:hover { background: #fff4dc; }
+    .flag.sel { border-color: #e65100; border-left-color: #e65100; box-shadow: 0 0 0 2px rgba(230, 81, 0, .2); }
+    .flag .ft { font-weight: 700; } .flag .fc { display: block; margin-top: 2px; } .flag .fd { display: block; font-size: 13px; color: #3b4741; margin-top: 4px; line-height: 1.4; }
+    .flag .fm { display: block; font-size: 12px; color: #8a5a00; margin-top: 4px; }
+    .flag .fn { display: block; font-size: 12px; color: #1d5f8a; margin-top: 2px; }
+    .noflags { background: #f1f8f1; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+    .disclaim { font-size: 12.5px; color: #55615b; margin: -2px 0 8px; line-height: 1.4; }
+    #oral { padding-left: 20px; margin: 0; } #oral li { margin: 6px 0; line-height: 1.4; }
+    .checks { list-style: none; padding: 0; margin: 0; } .checks li { padding: 5px 0; border-bottom: 1px solid #eef1ec; font-size: 14px; }
+    .ok { color: #1e7d3a; font-weight: 700; } .no { color: #b3261e; font-weight: 700; }
+    table.log { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.log th { text-align: left; background: #f4f7f3; padding: 6px 8px; font-weight: 600; }
+    table.log td { padding: 6px 8px; border-bottom: 1px solid #eef1ec; vertical-align: top; }
+    table.log td.x { font-family: Charter, 'Noto Serif', Georgia, serif; color: #3b4741; overflow-wrap: anywhere; }
+    .tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .tag.paste { background: #ffe0b2; color: #7a3d00; } .tag.refused { background: #fdecea; color: #8a1c12; } .tag.move { background: #eceff1; color: #37474f; } .tag.quote { background: #e3f2fd; color: #0d47a1; } .tag.ins { background: #f3e5f5; color: #5b2a73; }
+    .linkbtn { background: none; border: 0; color: #1d5f8a; text-decoration: underline; cursor: pointer; padding: 0; font-size: 13px; }
+    .told ul { margin: 4px 0; padding-left: 20px; } .told li { margin: 2px 0; font-size: 13.5px; }
+    .rboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+    .rcard { border: 1px solid; border-top-width: 5px; border-radius: 8px; padding: 6px 8px; color: #1f2a25; font-size: 13.5px; }
+    .rmeta { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; margin-bottom: 3px; }
+    .rtext { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .kchip { display: inline-flex; border: 1px solid; border-radius: 999px; padding: 0 7px; font-size: 11.5px; font-weight: 600; color: #1f2a25; }
+    .kchip.src { background: #fff; border-color: #c8cfc6; }
+    .sc-box { background: #fffbea; border: 1px solid #f1e3a6; border-radius: 8px; padding: 6px 10px; margin: 6px 0 10px; font-size: 13.5px; }
+    .sc-box ul { margin: 2px 0 0; padding-left: 18px; }
+    ol.routline { list-style: none; padding: 0; margin: 8px 0; }
+    .ritem { display: block; border-left: 5px solid #c8cfc6; padding: 3px 8px; margin: 3px 0; font-size: 14px; }
+    .ritem.lv2 { margin-left: 26px; } .ritem.lv3 { margin-left: 52px; }
+    .rnote { display: block; border: 1px solid; border-radius: 6px; padding: 3px 8px; margin: 4px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; }
+    .srclist { margin: 0; padding-left: 18px; } .srclist li { margin: 5px 0; font-size: 14px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <div class="banner preview" id="preview-banner"><b id="pv-title">Sample submission (preview).</b> <span id="pv-text">In SpeedGrader this page shows the real student&rsquo;s work. The sample was made by a simulated student, with one episode worth a conversation.</span></div>
+    <div class="banner warn" id="mismatch">The replay does not end exactly on the submitted text; the submitted essay below is what counts.</div>
+    <div class="card head">
+      <div><div class="eyebrow">Writing Studio &middot; teacher review</div><h1 id="essay-title">Essay</h1><div id="who" class="muted"></div></div>
+      <div class="done-pill" id="done-pill"></div>
+    </div>
+    <div class="card" id="tiles-card"><div class="tiles" id="tiles"></div></div>
+    <div class="grid">
+      <div>
+        <div class="card" id="stage-card">
+          <div class="tabs" role="tablist" id="tabs">
+            <button class="tab" role="tab" id="tab-final" data-tab="final" aria-selected="true">Final essay</button>
+            <button class="tab" role="tab" id="tab-brainstorm" data-tab="brainstorm">Brainstorm</button>
+            <button class="tab" role="tab" id="tab-outline" data-tab="outline">Outline</button>
+            <button class="tab" role="tab" id="tab-draft" data-tab="draft">Draft</button>
+            <button class="tab" role="tab" id="tab-diff" data-tab="diff">Revision</button>
+            <button class="tab" role="tab" id="tab-reflect" data-tab="reflect">Reflection</button>
+          </div>
+          <div class="toolbar" id="hl-bar">
+            <button class="btn" id="hl-toggle" type="button" aria-pressed="false">Show where text came from</button>
+            <span class="legend" id="legend" hidden><span><i class="pv-p"></i>pasted from outside</span><span><i class="pv-i"></i>inserted, not typed</span><span><i class="pv-d"></i>dictation-style</span><span><i class="pv-b"></i>typed in a flagged fast burst</span><span><i class="pv-q"></i>quoted from a source</span><span style="text-decoration:underline dotted #7b8a83">moved own text</span></span>
+          </div>
+          <div id="stage-view" role="tabpanel"></div>
+        </div>
+        <div class="card" id="replay-card">
+          <h2>Replay</h2>
+          <div class="replay-ctl">
+            <button class="btn" id="play" type="button">Play</button>
+            <label class="muted">Speed <select id="speed" aria-label="Replay speed"><option value="1">1x</option><option value="4">4x</option><option value="16" selected>16x</option><option value="64">64x</option></select></label>
+            <span class="muted" id="rtime"></span>
+            <span class="muted">Pauses over 2 s play as 2 s.</span>
+          </div>
+          <div class="track"><div class="markers" id="markers"></div><input type="range" id="scrub" min="0" max="0" value="0" aria-label="Replay position"></div>
+          <div class="mk-legend"><span><i style="background:#ef6c00"></i>paste</span><span><i style="background:#8e44ad"></i>insert</span><span><i style="background:#c62828"></i>refused paste</span><span><i style="background:#90a4ae"></i>back from away</span><span><i style="background:#37474f"></i>stage</span><span><i style="background:#1e88e5"></i>session</span><span><i style="background:#fbc02d"></i>flag</span></div>
+          <div id="caption" aria-live="polite"></div>
+          <div class="rv-head"><span id="rv-stage"></span><span id="rv-words"></span></div>
+          <div id="replay-view" class="essay"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card" id="flags-card">
+          <h2>Worth a conversation</h2>
+          <p class="disclaim">Flags describe how the writing happened. They are not proof of AI use and never change a grade. Talk with the student first; the questions below help.</p>
+          <div id="flags"></div>
+        </div>
+        <div class="card" id="oral-card">
+          <h2>Oral check-in (about 3 minutes)</h2>
+          <p class="disclaim">Made from the student&rsquo;s own essay. A student who wrote it can usually answer these easily.</p>
+          <ol id="oral"></ol>
+        </div>
+        <div class="card"><h2>Completion checklist</h2><ul class="checks" id="checks"></ul></div>
+      </div>
+    </div>
+    <div class="card" id="sources-card"><h2>Sources used</h2><ul class="srclist" id="sources-used"></ul><p class="muted">Student sources are typed text; web addresses are shown as text and never opened.</p></div>
+    <div class="card" id="log-card">
+      <div class="two">
+        <div><h2>Paste and insert log</h2><div id="pastelog"></div></div>
+        <div class="told"><h2>What the student was told</h2><div id="told"></div></div>
+      </div>
+    </div>
+    <div class="card" id="raw-card" style="display:none"><h2 id="raw-title">Submitted data</h2><p class="muted" id="raw-note"></p><pre id="raw" style="white-space:pre-wrap;font-size:12px;max-height:420px;overflow:auto"></pre></div>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      var SAMPLE = /*@SAMPLE@*/;
+      /*@CORE@*/
+      /*@APP@*/
+    })();
+  </script>
+</body>
+</html>

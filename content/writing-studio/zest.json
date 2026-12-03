@@ -1,0 +1,26 @@
+{
+  "zestSpec": "1.0",
+  "name": "Writing Studio",
+  "version": "1.0.0",
+  "description": "Students write an essay in stages (brainstorm, outline, draft, revise, reflect) in a focused writing app. The teacher grades it with their rubric in SpeedGrader and sees the writing process: a keystroke replay, a paste log, plain-English flags worth a conversation, and oral check-in questions from the student's own essay. Paste from outside can be blocked, limited (default 10%) or allowed. Not an AI detector; no network calls.",
+  "author": "Virtual Arkansas",
+  "grading": "teacher",
+  "mainFile": "index.html",
+  "reviewFile": "review.html",
+  "editorFile": "editor.html",
+  "assessmentFile": "assessment.json",
+  "permissions": ["fullscreen"],
+  "parameters": [
+    { "key": "pasteMode", "type": "select", "label": "Pasting from outside (the settings editor's choice wins if it sets one)", "options": ["limit", "block", "allow"], "default": "limit" },
+    { "key": "showPasteMeter", "type": "boolean", "label": "Show students how much they have pasted (limit and allow; the settings editor's choice wins if it sets one)", "default": true }
+  ],
+  "sandbox": {
+    "allowScripts": true,
+    "allowSameOrigin": true,
+    "allowPopups": false,
+    "allowForms": true,
+    "allowModals": false,
+    "allowTopNavigation": false
+  },
+  "tags": ["writing", "essay", "english", "teacher-graded", "process"]
+}

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing Studio</title>
+  <script src="/public/zest-bridge.js"></script>
+  <!--
+    Writing Studio (student). Built from src/ by build.js: edit src/, then run
+    node build.js. Staged essay writing (brainstorm, outline, draft, revise,
+    reflect) with a keystroke-level history, paste rules and a completion
+    checklist; the teacher grades in SpeedGrader (review.html). ES5, inline,
+    no network beyond the bridge, no alert/confirm/prompt.
+  -->
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f4f5f2; color: #24302b; font-size: 15px; }
+    button { font: inherit; }
+    .app { display: flex; flex-direction: column; height: 100%; min-height: 480px; }
+    header.top { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: #fff; border-bottom: 1px solid #dfe3dc; position: relative; z-index: 30; flex: none; }
+    /* The header stays above dialogs, so Full screen and What's recorded always work. */
+    .brand { flex: 1 1 auto; min-width: 0; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2e7d32; }
+    header h1 { font-size: 17px; margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill { display: none; align-items: center; gap: 6px; font-size: 12px; color: #55615b; background: #f0f2ee; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+    .pill.show { display: inline-flex; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #27ae60; }
+    .dot.dirty, .dot.syncing { background: #f39c12; } .dot.error, .dot.expired { background: #c0392b; } .dot.preview { background: #9b8be0; }
+    .btn { font-weight: 600; font-size: 14px; border-radius: 8px; padding: 7px 13px; border: 1px solid #c8cfc6; background: #fff; color: #24302b; cursor: pointer; min-height: 36px; white-space: nowrap; }
+    .btn:hover:not(:disabled) { background: #f3f6f2; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.primary { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: #1b5e20; }
+    .btn.armed, .btn.armed:hover:not(:disabled) { background: #e65100; border-color: #e65100; color: #fff; }
+    .btn.small { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+    .link { background: none; border: 0; color: #1d5f8a; text-decoration: underline; cursor: pointer; font-size: 14px; padding: 6px 4px; white-space: nowrap; }
+    :focus-visible { outline: 3px solid #4c9be8; outline-offset: 2px; }
+
+    .stepper { flex: none; display: flex; gap: 6px; padding: 8px 16px 2px; background: #fbfcfa; overflow-x: auto; }
+    .step { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; border: 1px solid #d5dbd3; background: #fff; border-radius: 10px; padding: 6px 10px; cursor: pointer; color: #3b4741; text-align: left; }
+    .step .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #e6ebe4; color: #3b4741; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .step .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step .sub { display: block; font-size: 11.5px; color: #66736c; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step.done .n { background: #2e7d32; color: #fff; }
+    .step[aria-current="step"] { border-color: #2e7d32; box-shadow: inset 0 0 0 1px #2e7d32; background: #f1f8f1; }
+
+    .banner { display: none; padding: 8px 16px; font-size: 13px; }
+    .banner.show { display: block; }
+    .banner.preview { background: #efeafc; color: #45367a; }
+    .banner.restored { background: #e3f2fd; color: #0c4a6e; }
+    .banner.info { background: #fff8e1; color: #6b4e00; }
+    .banner.err { background: #fdecea; color: #8a1c12; }
+
+    /* The bottom 48 px stay free of controls (the wrapper's Fullscreen strip). */
+    main { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; padding: 12px 16px 56px; overflow: auto; }
+    .work { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-self: flex-start; min-height: 100%; }   /* grows with its content, so main's bottom padding keeps the last control clear of the wrapper's strip */
+    .card { background: #fff; border: 1px solid #dfe3dc; border-radius: 12px; }
+    .prompt { flex: none; }
+    .prompt-bar { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 10px 14px; cursor: pointer; text-align: left; color: inherit; }
+    .prompt-bar .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #2e7d32; flex: none; }
+    .prompt-bar .pt { flex: 1 1 auto; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prompt-bar .chev { flex: none; color: #55615b; font-size: 13px; }
+    .prompt-body { padding: 0 16px 12px; max-height: 30vh; overflow: auto; border-top: 1px solid #eef1ec; line-height: 1.5; }
+    .prompt-body p { margin: 10px 0; } .prompt-body ul { margin: 6px 0; padding-left: 22px; }
+    .guide { font-size: 13px; color: #55615b; background: #f6f8f5; border-radius: 8px; padding: 6px 10px; }
+    details.src { border: 1px solid #e3e7e1; border-radius: 8px; margin: 8px 0; background: #fcfdfb; }
+    details.src summary { cursor: pointer; padding: 8px 10px; font-weight: 600; }
+    .src-text { padding: 0 12px 6px; font-family: Charter, 'Noto Serif', Georgia, Cambria, serif; font-size: 15px; }
+    .src-note { font-size: 12px; color: #66736c; }
+
+    .stage { display: none; flex-direction: column; padding: 12px 16px 14px; min-height: 0; }
+    .stage.show { display: flex; }
+    .stage.grow { flex: 1 1 auto; min-height: 200px; }
+    .stage h2 { font-size: 17px; margin: 0; }
+    .stage .help { margin: 3px 0 10px; color: #55615b; font-size: 14px; }
+    textarea.fld { width: 100%; font: inherit; font-size: 15px; line-height: 1.5; padding: 9px 11px; border: 1px solid #c8cfc6; border-radius: 8px; resize: vertical; background: #fff; color: #1f2a25; }
+    textarea.fld:focus { border-color: #2e7d32; outline: none; box-shadow: 0 0 0 3px rgba(46, 125, 50, .18); }
+    textarea.fld:disabled { background: #f4f5f2; color: #66736c; }
+    textarea.essay { flex: 1 1 auto; min-height: 110px; resize: none; font-family: Charter, 'Noto Serif', Georgia, Cambria, serif; font-size: 17px; line-height: 1.65; padding: 16px 20px; }
+    textarea.notes { flex: 1 1 auto; min-height: 110px; resize: none; }
+    .lab { display: block; font-weight: 600; font-size: 14px; margin: 10px 0 4px; }
+    .lab .q { font-weight: 400; color: #55615b; }
+    .points { display: grid; gap: 8px; margin-top: 4px; }
+    .point { display: grid; grid-template-columns: 26px 1fr 1fr; gap: 8px; align-items: start; }
+    .point .pn { font-weight: 700; color: #2e7d32; padding-top: 9px; text-align: center; }
+    .outline-scroll { overflow: auto; min-height: 0; }
+    .rev-note { font-size: 13px; color: #55615b; margin: -4px 0 8px; }
+
+    .statusbar { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 16px; font-size: 13.5px; color: #3b4741; background: #fbfcfa; border-bottom: 1px solid #dfe3dc; }
+    .statusbar .sp { flex: 1 1 auto; }
+    #stage-name { font-weight: 700; }
+    .meter { display: none; align-items: center; gap: 6px; background: #fff7e6; color: #6b4e00; border: 1px solid #f3dfb3; border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+    .meter.show { display: inline-flex; }
+    .meter.near { background: #fdecea; color: #8a1c12; border-color: #f2c4bf; }
+    .msg { display: none; flex: 1 0 100%; border-radius: 8px; padding: 8px 12px; font-size: 14px; background: #fdecea; color: #8a1c12; border: 1px solid #f2c4bf; }
+    .msg.show { display: block; }
+    .msg.ok { background: #e8f5e9; color: #1b5e20; border-color: #c4e3c6; }
+
+    aside { flex: 0 0 258px; align-self: flex-start; max-height: 100%; overflow: auto; padding: 12px 14px; }
+    aside h2 { font-size: 15px; margin: 0 0 2px; }
+    .cl-sum { font-size: 13px; color: #55615b; margin-bottom: 6px; }
+    .checks { list-style: none; margin: 0; padding: 0; }
+    .checks li { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid #eef1ec; font-size: 13.5px; line-height: 1.35; }
+    .checks li:last-child { border-bottom: 0; }
+    .ck { flex: 0 0 20px; height: 20px; border-radius: 50%; border: 2px solid #c8cfc6; color: #fff; text-align: center; font-size: 12px; line-height: 16px; }
+    .ck.ok { background: #2e7d32; border-color: #2e7d32; }
+    .have, .hint { display: block; font-size: 12px; color: #66736c; }
+    .hint { color: #8a4b00; }
+    aside.flash { animation: flash 1.2s ease 2; }
+    @keyframes flash { 50% { box-shadow: 0 0 0 4px rgba(230, 81, 0, .35); } }
+    .cl-note { font-size: 12px; color: #66736c; margin-top: 8px; line-height: 1.4; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(20, 30, 25, .5); align-items: center; justify-content: center; padding: 64px 16px 56px; z-index: 20; }
+    .modal.show { display: flex; }
+    .modal .card { width: 100%; max-width: 640px; max-height: 100%; overflow: auto; padding: 16px 22px; }
+    .modal h2 { margin: 0 0 4px; font-size: 19px; }
+    .modal h3 { margin: 14px 0 4px; font-size: 15px; color: #2e7d32; }
+    .modal ul { margin: 4px 0; padding-left: 20px; line-height: 1.45; }
+    .modal li { margin: 3px 0; }
+    .modal .mcard { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; }
+    .modal .mbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+    .modal .row { flex: none; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 14px; }
+    .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: #3b4741; }
+    .chk input { width: 18px; height: 18px; margin-top: 1px; accent-color: #2e7d32; }
+    .lead { color: #3b4741; margin: 0 0 4px; }
+
+    /* sticky-note board */
+    .board-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+    .board-bar .sp { flex: 1 1 auto; }
+    .legend { display: flex; gap: 5px; flex-wrap: wrap; }
+    .lg { display: inline-flex; align-items: center; gap: 4px; border: 1px solid; border-radius: 999px; padding: 2px 8px; font-size: 12px; cursor: pointer; color: #1f2a25; background: #fff; min-height: 28px; }
+    .lg[aria-pressed="true"] { box-shadow: 0 0 0 2px #24302b; font-weight: 700; }
+    .lg .cnt { font-weight: 700; }
+    .structure { font-size: 13px; color: #5b4a00; background: #fffbea; border: 1px solid #f1e3a6; border-radius: 8px; padding: 5px 10px; margin-bottom: 6px; }
+    .structure:empty { display: none; }
+    .structure ul { margin: 2px 0 0; padding-left: 18px; } .structure li { margin: 1px 0; }
+    .structure.ok { color: #1b5e20; background: #eef8ee; border-color: #cfe8cf; }
+    .panel { border: 1px solid #dfe3dc; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; background: #fbfcfa; font-size: 13.5px; }
+    .panel .prow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+    .panel input[type="text"], .panel select { font: inherit; font-size: 13.5px; padding: 5px 8px; border: 1px solid #c8cfc6; border-radius: 6px; min-height: 32px; }
+    .panel input.wide { flex: 1 1 220px; min-width: 0; }
+    .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid; cursor: pointer; padding: 0; }
+    .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px #24302b; }
+    .board-scroll { padding: 2px; }
+    /* Brainstorm and Outline take the height they need; the page scrolls (drag works across the whole board). */
+    #stage-brainstorm.grow, #stage-outline.grow { flex: 0 0 auto; min-height: 320px; }
+    #stage-outline .outline-scroll { overflow: visible; }
+    .structure .more { background: none; border: 0; color: #1d5f8a; text-decoration: underline; cursor: pointer; font-size: 13px; padding: 0 2px; }
+    .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; align-content: start; }
+    .board.grouped { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+    .gcol { flex: 0 0 214px; display: flex; flex-direction: column; gap: 8px; }
+    .gcol h3 { font-size: 13px; margin: 0; padding: 3px 8px; border-radius: 6px; }
+    .note { position: relative; border: 1px solid; border-top-width: 5px; border-radius: 8px; padding: 6px 7px 7px; display: flex; flex-direction: column; gap: 4px; color: #1f2a25; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .note.dim { opacity: .35; } .note.dragging { opacity: .5; }
+    .note.drop-before { box-shadow: -4px 0 0 #e65100; } .note.drop-after { box-shadow: 4px 0 0 #e65100; }
+    .nrow { display: flex; gap: 4px; align-items: center; }
+    .nrow .sp { flex: 1 1 auto; }
+    .handle { cursor: grab; touch-action: none; border: 0; background: transparent; font-size: 16px; line-height: 1; padding: 4px 4px; min-width: 28px; min-height: 30px; color: #3b4741; border-radius: 6px; }
+    .handle:focus-visible, .handle:hover { background: rgba(0,0,0,.06); }
+    .chipb { border: 1px solid rgba(0,0,0,.18); background: rgba(255,255,255,.7); color: #1f2a25; border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 28px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chipb.empty { font-weight: 400; border-style: dashed; }
+    .nfoot { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+    .nfoot .chipb { max-width: none; text-align: left; }
+    .nfoot select.link { max-width: none; width: 100%; }
+    .xbtn { border: 0; background: transparent; color: #8a1c12; font-size: 15px; cursor: pointer; min-width: 28px; min-height: 28px; border-radius: 6px; }
+    .xbtn.armed { background: #fdecea; font-size: 12px; font-weight: 700; }
+    textarea.note-t { border: 0; background: rgba(255,255,255,.55); resize: none; min-height: 58px; padding: 6px 7px; font-size: 14.5px; line-height: 1.4; overflow: hidden; }
+    textarea.note-t:focus { box-shadow: 0 0 0 2px rgba(36,48,43,.35); }
+    select.link { font: inherit; font-size: 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 6px; background: rgba(255,255,255,.7); color: #1f2a25; min-height: 28px; max-width: 120px; }
+    .addcard { border: 2px dashed #c8cfc6; border-radius: 8px; min-height: 120px; background: transparent; color: #3b4741; font-weight: 600; cursor: pointer; }
+    .pop { position: fixed; z-index: 40; background: #fff; border: 1px solid #c8cfc6; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 6px; width: 300px; overflow: auto; }
+    .pop h4 { margin: 4px 6px 6px; font-size: 13px; }
+    .pi { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; cursor: pointer; color: #1f2a25; font-size: 13.5px; }
+    .pi:hover, .pi:focus { background: #eef3ee; outline: none; }
+    .pi[aria-checked="true"] { font-weight: 700; }
+    .pi .dot2 { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 2px solid; margin-top: 2px; }
+    .pi small { display: block; font-weight: 400; color: #55615b; font-size: 12px; }
+    .pop .sep { border-top: 1px solid #e3e7e1; margin: 4px 0; }
+    /* outline */
+    .ol-bar { display: flex; gap: 6px; align-items: center; margin: 10px 0 6px; }
+    .ol-bar .sp { flex: 1 1 auto; }
+    ol.outline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .orow { display: flex; gap: 5px; align-items: flex-start; border: 1px solid #dfe3dc; border-left: 6px solid #c8cfc6; border-radius: 8px; padding: 4px 5px; background: #fff; }
+    .orow.lv2 { margin-left: 30px; } .orow.lv3 { margin-left: 60px; }
+    .orow.drop-before { box-shadow: 0 -3px 0 #e65100; } .orow.drop-after { box-shadow: 0 3px 0 #e65100; }
+    .orow.dragging { opacity: .5; }
+    .olabel { flex: none; min-width: 26px; font-weight: 700; padding-top: 6px; text-align: right; color: #3b4741; }
+    .ocol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .ometa { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; }
+    .kchip { display: inline-flex; gap: 4px; align-items: center; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600; color: #1f2a25; border: 1px solid; }
+    .newb { background: #e65100; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 700; }
+    textarea.item-t { min-height: 34px; padding: 5px 8px; resize: none; overflow: hidden; }
+    .obtns { flex: none; display: flex; gap: 2px; }
+    .ib { border: 1px solid #d5dbd3; background: #fff; border-radius: 6px; min-width: 30px; min-height: 30px; cursor: pointer; color: #24302b; font-size: 13px; }
+    .ib:disabled { opacity: .35; cursor: default; }
+    .ib.armed { background: #fdecea; color: #8a1c12; border-color: #f2c4bf; font-weight: 700; min-width: 64px; font-size: 11.5px; }
+    ol.preview .orow { padding: 6px 8px; }
+    .hdtxt { font-weight: 700; color: #55615b; padding-top: 6px; }
+    .ol-panel { margin: -2px 0 8px; border: 1px solid #dfe3dc; border-radius: 8px; background: #fbfcfa; font-size: 13.5px; }
+    .ol-panel summary { cursor: pointer; padding: 6px 10px; font-weight: 600; }
+    #ol-panel-body { max-height: 26vh; overflow: auto; padding: 0 10px 8px; }
+    .opl { margin: 2px 0; } .opl.lv2 { margin-left: 22px; } .opl.lv3 { margin-left: 44px; }
+    .opl .rl { font-size: 11px; color: #55615b; text-transform: uppercase; letter-spacing: .03em; margin-left: 4px; }
+    @media (max-width: 900px) {
+      main { flex-direction: column; }
+      aside { flex: none; align-self: stretch; }
+      .stage.grow { min-height: 320px; }
+    }
+    @media (max-width: 760px) { .step .sub { display: none; } .point { grid-template-columns: 22px 1fr; } .point .ev { grid-column: 2; } }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="top">
+      <div class="brand"><div class="eyebrow">Writing Studio</div><h1 id="title">Essay</h1></div>
+      <span class="pill" id="sync" role="status"><span class="dot" id="sync-dot"></span><span id="sync-text">Saved</span></span>
+      <button class="link" id="btn-recorded" type="button">What&rsquo;s recorded</button>
+      <button class="btn" id="btn-fs" type="button" title="Full screen (Esc to exit)">Full screen</button>
+      <button class="btn primary" id="submit" type="button" disabled>Submit</button>
+    </header>
+    <nav class="stepper" id="stepper" aria-label="Writing stages"></nav>
+    <div class="statusbar" id="statusbar">
+      <span id="stage-name"></span><span id="words" aria-live="polite"></span>
+      <span class="meter" id="meter" role="status"></span>
+      <span class="sp"></span>
+      <button class="btn small" id="btn-undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
+      <button class="btn small" id="btn-redo" type="button" title="Redo (Ctrl+Y)">Redo</button>
+      <button class="btn small" id="btn-prev" type="button">&larr; Back</button>
+      <button class="btn small" id="btn-next" type="button">Next &rarr;</button>
+      <div class="msg" id="paste-msg" role="alert"></div>
+    </div>
+    <div class="banner preview" id="preview-banner" role="note"><b>Preview:</b> try it out. Nothing is saved or submitted.</div>
+    <div class="banner restored" id="restored-banner" role="status">Welcome back: your work was restored.</div>
+    <div class="banner info" id="fs-note" role="status"></div>
+    <div class="banner err" id="submit-msg" role="status"></div>
+    <main id="main">
+      <div class="work" id="work">
+        <section class="card prompt" id="prompt">
+          <button class="prompt-bar" id="prompt-toggle" type="button" aria-expanded="true" aria-controls="prompt-body"><span class="lbl">Prompt</span><span class="pt" id="prompt-title"></span><span class="chev" id="prompt-chev">Hide &#9650;</span></button>
+          <div class="prompt-body" id="prompt-body"></div>
+        </section>
+
+        <section class="card stage grow" id="stage-brainstorm" aria-labelledby="h-bs">
+          <h2 id="h-bs">Brainstorm</h2>
+          <p class="help">One idea per sticky note: reasons, facts, quotes, questions. Give each note a kind, and a source if it came from one. Enter starts the next note; Shift+Enter adds a line.</p>
+          <div class="board-bar" id="board-bar">
+            <div class="legend" id="legend" role="group" aria-label="Kinds of notes (click to highlight)"></div>
+            <span class="sp"></span>
+            <button class="btn small" id="btn-kinds" type="button" aria-expanded="false">Edit kinds</button>
+            <button class="btn small" id="btn-sources" type="button" aria-expanded="false">My sources</button>
+            <button class="btn small" id="btn-group" type="button">Group by kind</button>
+            <button class="btn small primary" id="btn-addnote" type="button">+ Add a note</button>
+          </div>
+          <div class="structure" id="structure" role="status" aria-live="polite"></div>
+          <div class="panel" id="kinds-panel" hidden></div>
+          <div class="panel" id="sources-panel" hidden></div>
+          <div class="board-scroll"><div class="board" id="board"></div></div>
+        </section>
+
+        <section class="card stage grow" id="stage-outline" aria-labelledby="h-ol">
+          <h2 id="h-ol">Outline</h2>
+          <p class="help">Your notes, in order. Put them in the order you will write them and indent details under main points: <b>Tab</b> indents, <b>Shift+Tab</b> outdents, <b>Alt+&uarr;/&darr;</b> moves (or use the buttons and drag the handle).</p>
+          <div class="outline-scroll" id="outline-scroll">
+            <label class="lab" for="f-th">Thesis <span class="q">(your main claim in one sentence)</span></label>
+            <textarea class="fld" id="f-th" data-f="th" rows="2" spellcheck="true" placeholder="My position, and the main reason for it"></textarea>
+            <div class="ol-bar"><span class="lab" style="margin:0">Outline</span><span class="sp"></span><button class="btn small" id="btn-suggest" type="button">Suggest an order</button><button class="btn small" id="btn-additem" type="button">+ Add an item</button></div>
+            <ol class="outline" id="outline" aria-label="Outline"></ol>
+          </div>
+        </section>
+
+        <section class="card stage grow" id="stage-draft" aria-labelledby="h-dr">
+          <h2 id="h-dr">Draft</h2>
+          <p class="help">Write your whole essay. Don&rsquo;t worry about making it perfect; you&rsquo;ll improve it in Revise. Press Enter for a new paragraph.</p>
+          <details class="ol-panel" id="ol-panel"><summary>Your outline</summary><div id="ol-panel-body"></div></details>
+          <textarea class="fld essay" id="f-dr" data-f="dr" spellcheck="true" aria-labelledby="h-dr" placeholder="Start writing your essay here."></textarea>
+        </section>
+
+        <section class="card stage grow" id="stage-revise" aria-labelledby="h-fi">
+          <h2 id="h-fi">Revise</h2>
+          <p class="help" id="revise-help">This is your final essay. It started as a copy of your draft: make your argument clearer, add evidence, cut what doesn&rsquo;t help, fix mistakes.</p>
+          <textarea class="fld essay" id="f-fi" data-f="fi" spellcheck="true" aria-labelledby="h-fi" placeholder="Your final essay."></textarea>
+        </section>
+
+        <section class="card stage grow" id="stage-reflect" aria-labelledby="h-rf">
+          <h2 id="h-rf">Reflect</h2>
+          <p class="help">Answer each question in a few sentences. There are no wrong answers; be honest about your process.</p>
+          <div class="outline-scroll" id="questions"></div>
+        </section>
+
+      </div>
+      <aside class="card" id="checklist" aria-labelledby="h-cl">
+        <h2 id="h-cl">Before you submit</h2>
+        <div class="cl-sum" id="cl-sum"></div>
+        <ul class="checks" id="checks"></ul>
+        <p class="cl-note">Your teacher grades your essay with the class rubric. This list only checks that each part is done.</p>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal" id="recorded" role="dialog" aria-modal="true" aria-labelledby="rec-title">
+    <div class="card mcard">
+      <div class="mbody">
+        <h2 id="rec-title">Before you start: what&rsquo;s recorded</h2>
+        <p class="lead">This activity saves how your essay is written, not just the final essay.</p>
+        <div id="recorded-body"></div>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="self-report"> <span>I use dictation or another assistive tool for writing.<br><span class="have">Your teacher will see this.</span></span></label>
+        <button class="btn primary" id="recorded-ok" type="button">I understand, start writing</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="suggest" role="dialog" aria-modal="true" aria-labelledby="sg-title">
+    <div class="card mcard">
+      <div class="mbody">
+        <h2 id="sg-title">Suggested order</h2>
+        <p class="lead" id="sg-lead">A possible structure built from your notes. Nothing changes unless you accept; you can still move anything afterwards.</p>
+        <ol class="outline preview" id="suggest-body"></ol>
+      </div>
+      <div class="row"><button class="btn" id="suggest-cancel" type="button">Cancel</button><button class="btn primary" id="suggest-ok" type="button">Use this order</button></div>
+    </div>
+  </div>
+  <div class="pop" id="pop" role="menu" hidden></div>
+
+  <div class="modal" id="result" role="dialog" aria-modal="true" aria-labelledby="r-title">
+    <div class="card" style="max-width:460px">
+      <h2 id="r-title">Submitted</h2>
+      <p id="r-text"></p>
+      <p class="have" id="r-done"></p>
+      <div class="row"><span></span><button class="btn" id="r-back" type="button">Back to my essay</button></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var DEFAULT_CONFIG = /*@DEFAULTCFG@*/;
+      /*@CORE@*/
+      /*@APP@*/
+    })();
+  </script>
+</body>
+</html>

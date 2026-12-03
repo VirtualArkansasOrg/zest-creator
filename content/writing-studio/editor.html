@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Writing Studio: Settings</title>
+  <script src="/public/zest-bridge.js"></script>
+  <!-- Teacher settings editor (built from src/editor.tpl.html by build.js). Reads and writes the assessment config. -->
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    :root { --bg: #1a1a2e; --card: #16213e; --border: #0f3460; --ink: #e0e0e0; --mute: #a3abc6; --accent: #e94560; --accent2: #c23152; --ok: #3ddc84; --warn: #ffb547; --bad: #ff6b7a; }
+    html, body { height: 100%; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
+    #wrap { height: 100%; display: flex; flex-direction: column; }
+    .banner { display: none; background: #4a3300; color: #ffe2a3; font-size: 13px; text-align: center; padding: 7px 12px; }
+    .banner.visible { display: block; }
+    .scroll { flex: 1; overflow-y: auto; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 18px 16px 24px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+    h1 { color: var(--accent); font-size: 23px; margin: 2px 0 4px; }
+    .intro { color: var(--mute); font-size: 14px; max-width: 95ch; line-height: 1.45; margin-bottom: 14px; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: rgba(154,163,192,.15); color: var(--mute); margin-left: 8px; vertical-align: middle; }
+    .pill.override { background: rgba(61,220,132,.15); color: var(--ok); }
+    .editor-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+    h2 { color: var(--accent); font-size: 16px; margin-bottom: 10px; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { margin-bottom: 10px; }
+    .field label, .flabel { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .hint { font-size: 12px; color: var(--mute); margin-top: 4px; line-height: 1.4; }
+    input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 8px 11px; background: var(--border); border: 1px solid #1a3a5c; border-radius: 8px; color: var(--ink); font-size: 14.5px; font-family: inherit; min-height: 38px; }
+    textarea { resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(233,69,96,.25); }
+    input[type="checkbox"] { accent-color: var(--accent); width: 18px; height: 18px; vertical-align: middle; }
+    table.stages { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.stages th { text-align: left; color: var(--mute); font-weight: 600; font-size: 12.5px; padding: 4px 6px; }
+    table.stages td { padding: 5px 6px; border-top: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
+    table.stages input[type="number"] { max-width: 110px; }
+    .src { border: 1px solid #22355e; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .src-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .ibtn { background: transparent; color: var(--mute); border: 1px solid #2a3f6b; border-radius: 8px; min-height: 36px; padding: 0 12px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .ibtn.del { color: var(--bad); border-color: rgba(255,107,122,.4); }
+    .ibtn.del.armed { background: rgba(255,107,122,.15); font-weight: 700; }
+    .btn-add { background: transparent; color: var(--ink); border: 1px dashed #4a6aa8; border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-add:disabled { opacity: .4; cursor: default; }
+    .bar { flex: none; background: #121a33; border-top: 1px solid var(--border); padding: 10px 16px; }
+    .bar-in { max-width: 1100px; margin: 0 auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn-save { background: var(--accent); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; min-height: 42px; }
+    .btn-save:hover:not(:disabled) { background: var(--accent2); }
+    .btn-save:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-reset { background: transparent; color: var(--accent); border: 1px solid var(--accent); padding: 9px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; min-height: 42px; }
+    .btn-reset.armed { background: rgba(233,69,96,.18); font-weight: 700; }
+    .status { flex: 1; min-width: 200px; font-size: 13px; color: var(--mute); }
+    .status.ok { color: var(--ok); font-weight: 600; } .status.bad { color: var(--bad); font-weight: 600; } .status.warn { color: var(--warn); font-weight: 600; }
+    .err { color: var(--bad); font-size: 13px; margin-top: 4px; }
+    .loading { padding: 40px; text-align: center; color: var(--mute); }
+    @media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div class="banner" id="preview-banner"><b>Preview:</b> this is the teacher settings editor. Settings are not saved in preview.</div>
+    <div class="scroll">
+      <div class="page">
+        <div class="eyebrow">Writing Studio &middot; Settings <span class="pill" id="source-pill">loading</span></div>
+        <h1>Essay prompt and process</h1>
+        <p class="intro">Changes apply to every placement of this zest (duplicate the zest in the picker for a different class or an accommodated group). The activity records how students write and shows you flags worth a conversation; it is not an AI detector and makes no network calls.</p>
+        <div id="loading" class="loading">Loading settings&hellip;</div>
+        <div id="editor" hidden>
+          <section class="editor-card">
+            <h2>Prompt</h2>
+            <div class="field"><label for="f-title">Title students see</label><input type="text" id="f-title" maxlength="200"></div>
+            <div class="field"><label for="f-instructions">Instructions</label><textarea id="f-instructions" rows="8"></textarea>
+              <p class="hint">Plain text. A blank line starts a new paragraph; a line starting with &ldquo;- &rdquo; is a bullet; **two stars** make text bold.</p></div>
+            <div class="field"><label for="f-time">Time guidance (shown, not enforced)</label><input type="text" id="f-time" maxlength="1000" placeholder="e.g. about two class periods"></div>
+          </section>
+          <section class="editor-card">
+            <h2>Sources to provide (optional)</h2>
+            <p class="hint" style="margin:-4px 0 10px">Students can open these next to the prompt. Copying from them is recorded as &ldquo;quoted from a source&rdquo;, not as pasting.</p>
+            <div id="sources"></div>
+            <button class="btn-add" id="btn-addsrc" type="button">+ Add a source</button>
+          </section>
+          <div class="cols">
+            <section class="editor-card">
+              <h2>Stages and minimums</h2>
+              <table class="stages">
+                <tr><th>On</th><th>Stage</th><th>Done when</th></tr>
+                <tr><td><input type="checkbox" id="f-on-brainstorm" aria-label="Brainstorm on"></td><td>Brainstorm</td><td><input type="number" id="f-min-notes" min="0" max="200" style="max-width:70px" aria-label="Brainstorm minimum notes"> notes and <input type="number" id="f-min-brainstorm" min="0" max="10000" style="max-width:80px" aria-label="Brainstorm minimum words"> words</td></tr>
+                <tr><td></td><td class="hint">optional</td><td><input type="number" id="f-min-sourced" min="0" max="200" style="max-width:70px" aria-label="Notes with a source"> notes with a source, <input type="number" id="f-min-kinds" min="0" max="16" style="max-width:64px" aria-label="Different kinds"> kinds used (0 = off)</td></tr>
+                <tr><td><input type="checkbox" id="f-on-outline" aria-label="Outline on"></td><td>Outline</td><td>thesis, <input type="number" id="f-min-outline" min="0" max="10000" style="max-width:80px" aria-label="Outline minimum words"> words, <input type="number" id="f-min-main" min="0" max="20" style="max-width:64px" aria-label="Main points with something under them"> main points with something under them</td></tr>
+                <tr><td></td><td class="hint">optional</td><td><label><input type="checkbox" id="f-req-structure"> outline has the structure&rsquo;s parts</label> <label><input type="checkbox" id="f-req-counter"> and a counterargument</label></td></tr>
+                <tr><td><input type="checkbox" id="f-on-draft" aria-label="Draft on"></td><td>Draft</td><td><input type="number" id="f-min-draft" min="0" max="10000" aria-label="Draft minimum words"> words</td></tr>
+                <tr><td><input type="checkbox" id="f-on-revise" aria-label="Revise on"></td><td>Revise</td><td><input type="number" id="f-min-revise" min="0" max="5000" aria-label="Revise minimum changed words"> words changed</td></tr>
+                <tr><td><input type="checkbox" id="f-on-reflect" aria-label="Reflect on"></td><td>Reflect</td><td><input type="number" id="f-min-reflect" min="0" max="10000" aria-label="Reflection minimum words per answer"> words per answer</td></tr>
+              </table>
+              <p class="hint">Draft or Revise must stay on. Revise starts as a copy of the draft, and the final essay is the Revise text.</p>
+              <div class="cols" style="margin-top:10px">
+                <div class="field"><label for="f-wmin">Final essay: at least</label><input type="number" id="f-wmin" min="0" max="20000"></div>
+                <div class="field"><label for="f-wmax">at most (0 = no maximum)</label><input type="number" id="f-wmax" min="0" max="20000"></div>
+              </div>
+              <div class="err" id="err-stages"></div>
+            </section>
+            <section class="editor-card">
+              <h2>Pasting from outside</h2>
+              <div class="field"><label for="f-paste-mode">Rule</label>
+                <select id="f-paste-mode">
+                  <option value="placement">Use each placement&rsquo;s setting (default: limit)</option>
+                  <option value="limit">Limit: allow a little, refuse more</option>
+                  <option value="block">Block: refuse every outside paste</option>
+                  <option value="allow">Allow: accept and record</option>
+                </select>
+                <p class="hint">Every paste and refused paste is recorded in every mode. Moving a student&rsquo;s own text between stages never counts.</p></div>
+              <div class="cols">
+                <div class="field"><label for="f-limit-pct">Limit: % of the student&rsquo;s writing</label><input type="number" id="f-limit-pct" min="0" max="100"></div>
+                <div class="field"><label for="f-limit-chars">and/or characters (0 = none)</label><input type="number" id="f-limit-chars" min="0" max="1000000"></div>
+              </div>
+              <p class="hint">Pasted share = everything ever pasted &divide; (pasted + typed) characters. Deleting or typing over pasted text does not lower it.</p>
+              <label class="flabel" style="margin-top:6px"><input type="checkbox" id="f-cited"> A paste into a note that has a source attached counts toward the limit (default: yes)</label>
+              <div class="field" style="margin-top:8px"><label for="f-meter">Paste meter for students</label>
+                <select id="f-meter"><option value="placement">Use each placement&rsquo;s setting (default: on)</option><option value="true">Show</option><option value="false">Hide</option></select></div>
+            </section>
+          </div>
+          <section class="editor-card">
+            <h2>Sticky-note kinds</h2>
+            <div class="cols">
+              <div class="field"><label for="f-preset">Kinds students choose from</label>
+                <select id="f-preset"><option value="argument">Argument (default)</option><option value="informative">Informative/Explanatory</option><option value="literary">Literary analysis</option><option value="narrative">Narrative</option><option value="plain">Plain colours (no structure help)</option></select>
+                <p class="hint">Each kind (e.g. &ldquo;Useful statistic&rdquo;) maps to a part of the essay (Evidence). The structure check, &ldquo;Suggest an order&rdquo; and your review use those parts. Hints are fixed per set. Work already started keeps its kinds.</p></div>
+              <div class="field"><label class="flabel"><input type="checkbox" id="f-kinds-edit"> Students may rename, recolour and add kinds</label></div>
+            </div>
+          </section>
+          <div class="cols">
+            <section class="editor-card">
+              <h2>Reflection questions</h2>
+              <div class="field"><label for="f-q1">Question 1</label><input type="text" id="f-q1" maxlength="400"></div>
+              <div class="field"><label for="f-q2">Question 2</label><input type="text" id="f-q2" maxlength="400"></div>
+              <div class="field"><label for="f-q3">Question 3 (optional)</label><input type="text" id="f-q3" maxlength="400"></div>
+              <div class="err" id="err-q"></div>
+            </section>
+            <section class="editor-card">
+              <h2>Accommodations</h2>
+              <label class="flabel"><input type="checkbox" id="f-acc"> Accommodation on file for students using this copy (dictation or assistive technology)</label>
+              <div class="field" style="margin-top:8px"><label for="f-acc-note">Note shown with every flag</label><input type="text" id="f-acc-note" maxlength="500" placeholder="e.g. uses Chromebook dictation (IEP)"></div>
+              <p class="hint">With an accommodation on file, dictation-style text is labelled as dictation and not flagged as text arriving without typing. Flags never change a grade.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bar"><div class="bar-in">
+      <button class="btn-save" id="btn-save" type="button" disabled>Save settings</button>
+      <button class="btn-reset" id="btn-reset" type="button">Reset to default</button>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div></div>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+      var DEFAULT_CONFIG = {"version":1,"title":"Should high schools start later?","instructions":"Write an argument essay that answers the question: **Should high schools start later in the morning?**\n\nTake a clear position and support it with reasons and evidence. Use at least one of the sources below, and answer at least one argument from the other side.\n\n- Plan your ideas in Brainstorm and Outline.\n- Write your Draft, then improve it in Revise.\n- Finish with the Reflection questions.\n\nYour teacher grades the final essay with the class rubric.","timeGuidance":"Plan on about two class periods: one for planning and drafting, one for revising and reflecting.","sources":[{"title":"Source A: Teens and sleep","text":"Written for this activity from published health guidance.\n\nSleep experts recommend that teenagers get 8 to 10 hours of sleep each night. During puberty, the body's internal clock shifts later, so many teens do not feel sleepy until about 11 p.m. When the first bell rings early, many students get far less sleep than they need.\n\nIn 2014 the American Academy of Pediatrics recommended that middle and high schools start at 8:30 a.m. or later. Not getting enough sleep is linked to trouble paying attention, lower mood, and a higher risk of car crashes among teen drivers."},{"title":"Source B: When a district changed its schedule","text":"Written for this activity from a published study.\n\nIn 2016, the public high schools in Seattle moved their start time from 7:50 a.m. to 8:45 a.m. Researchers who studied students before and after the change found that students slept about half an hour more on school nights. At one of the schools studied, first-period attendance and tardiness improved.\n\nChanging start times is not simple. Districts have to change bus routes, which can cost money. After-school sports, jobs, and family schedules can be affected, and some parents depend on older students to watch younger brothers and sisters after school."}],"stages":{"brainstorm":{"on":true,"minNotes":5,"minWords":15,"minSourced":0,"minKinds":0},"outline":{"on":true,"minWords":20,"minMainPoints":2,"requireStructure":false,"requireCounter":false},"draft":{"on":true,"minWords":150},"revise":{"on":true,"minChangedWords":15},"reflect":{"on":true,"minWords":8}},"wordRange":{"min":200,"max":800},"paste":{"mode":"placement","limitPercent":10,"limitChars":0,"showMeter":"placement","citedCount":true},"reflectionQuestions":["What was hardest to write and why?","What did you change in revision, and why?"],"accommodation":{"on":false,"note":""},"categories":{"preset":"argument","studentEdit":true}};
+      var STAGES = ['brainstorm', 'outline', 'draft', 'revise', 'reflect'];
+      var MAX_SRC = 6;
+      function $(id) { return document.getElementById(id); }
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function int(v, d, lo, hi) { v = Math.round(+v); if (!isFinite(v)) v = d; return Math.max(lo, Math.min(hi, v)); }
+      var mode = null, defaults = null, base = null, sources = [], hasOverride = false;
+
+      function setStatus(t, cls) { var e = $('status'); e.textContent = t; e.className = 'status' + (cls ? ' ' + cls : ''); }
+      function setPill(src) { var p = $('source-pill'); if (mode === 'preview') { p.textContent = 'preview'; p.className = 'pill'; return; } p.textContent = src === 'default' ? 'package default' : 'saved settings'; p.className = 'pill' + (src === 'default' ? '' : ' override'); }
+      function stage(c, k) { return (c.stages && c.stages[k]) || {}; }
+      function renderSources() {
+        var h = '', i;
+        for (i = 0; i < sources.length; i++) h += '<div class="src"><div class="src-top"><input type="text" data-i="' + i + '" data-k="title" maxlength="200" value="' + esc(sources[i].title) + '" aria-label="Source ' + (i + 1) + ' title" placeholder="Source title"><button type="button" class="ibtn del" data-del="' + i + '">Remove</button></div><textarea rows="4" data-i="' + i + '" data-k="text" aria-label="Source ' + (i + 1) + ' text" placeholder="The text students can read">' + esc(sources[i].text) + '</textarea></div>';
+        $('sources').innerHTML = h || '<p class="hint" style="margin-bottom:8px">No sources.</p>';
+        $('btn-addsrc').disabled = sources.length >= MAX_SRC;
+      }
+      function show(c, src) {
+        base = clone(c || {});
+        $('f-title').value = base.title || '';
+        $('f-instructions').value = base.instructions || '';
+        $('f-time').value = base.timeGuidance || '';
+        sources = (base.sources || []).map(function (s) { return { title: (s && s.title) || '', text: (s && s.text) || '' }; });
+        renderSources();
+        var d = DEFAULT_CONFIG.stages;
+        STAGES.forEach(function (k) {
+          var s = stage(base, k), ds = d[k] || {};
+          $('f-on-' + k).checked = s.on === undefined ? ds.on !== false : s.on !== false && s.on !== 'false';
+          $('f-min-' + k).value = k === 'revise' ? (s.minChangedWords !== undefined ? s.minChangedWords : ds.minChangedWords) : (s.minWords !== undefined ? s.minWords : ds.minWords);
+        });
+        var bs = stage(base, 'brainstorm'), ol = stage(base, 'outline');
+        $('f-min-notes').value = bs.minNotes !== undefined ? bs.minNotes : 5; $('f-min-sourced').value = bs.minSourced || 0; $('f-min-kinds').value = bs.minKinds || 0;
+        $('f-min-main').value = ol.minMainPoints !== undefined ? ol.minMainPoints : 2; $('f-req-structure').checked = ol.requireStructure === true; $('f-req-counter').checked = ol.requireCounter === true;
+        var cg = base.categories || {};
+        $('f-preset').value = ['argument', 'informative', 'literary', 'narrative', 'plain'].indexOf(cg.preset) >= 0 ? cg.preset : 'argument';
+        $('f-kinds-edit').checked = cg.studentEdit !== false;
+        var wr = base.wordRange || {};
+        $('f-wmin').value = wr.min !== undefined ? wr.min : 200; $('f-wmax').value = wr.max !== undefined ? wr.max : 800;
+        var p = base.paste || {};
+        $('f-paste-mode').value = ['placement', 'limit', 'block', 'allow'].indexOf(p.mode) >= 0 ? p.mode : 'placement';
+        $('f-limit-pct').value = p.limitPercent !== undefined ? p.limitPercent : 10;
+        $('f-limit-chars').value = p.limitChars || 0;
+        $('f-cited').checked = p.citedCount !== false;
+        $('f-meter').value = p.showMeter === true || p.showMeter === 'true' ? 'true' : p.showMeter === false || p.showMeter === 'false' ? 'false' : 'placement';
+        var q = base.reflectionQuestions || [];
+        $('f-q1').value = q[0] || ''; $('f-q2').value = q[1] || ''; $('f-q3').value = q[2] || '';
+        var a = base.accommodation || {};
+        $('f-acc').checked = !!a.on; $('f-acc-note').value = a.note || '';
+        $('loading').hidden = true; $('editor').hidden = false; $('btn-save').disabled = false;
+        setPill(src);
+      }
+      // Unknown keys in the loaded config are kept (a later version may have added them).
+      function gather() {
+        var c = clone(base || {});
+        c.version = 1;
+        c.title = $('f-title').value.replace(/^\s+|\s+$/g, '');
+        c.instructions = $('f-instructions').value;
+        c.timeGuidance = $('f-time').value;
+        c.sources = sources.filter(function (s) { return s.title.replace(/\s/g, '') || s.text.replace(/\s/g, ''); });
+        c.stages = c.stages || {};
+        STAGES.forEach(function (k) {
+          var s = c.stages[k] = c.stages[k] || {};
+          s.on = $('f-on-' + k).checked;
+          if (k === 'revise') s.minChangedWords = int($('f-min-' + k).value, 15, 0, 5000); else s.minWords = int($('f-min-' + k).value, 0, 0, 10000);
+        });
+        c.stages.brainstorm.minNotes = int($('f-min-notes').value, 5, 0, 200); c.stages.brainstorm.minSourced = int($('f-min-sourced').value, 0, 0, 200); c.stages.brainstorm.minKinds = int($('f-min-kinds').value, 0, 0, 16);
+        c.stages.outline.minMainPoints = int($('f-min-main').value, 2, 0, 20); c.stages.outline.requireStructure = $('f-req-structure').checked; c.stages.outline.requireCounter = $('f-req-counter').checked;
+        c.categories = { preset: $('f-preset').value, studentEdit: $('f-kinds-edit').checked };
+        c.wordRange = { min: int($('f-wmin').value, 0, 0, 20000), max: int($('f-wmax').value, 0, 0, 20000) };
+        var m = $('f-meter').value;
+        c.paste = c.paste || {};
+        c.paste.mode = $('f-paste-mode').value; c.paste.limitPercent = int($('f-limit-pct').value, 10, 0, 100); c.paste.limitChars = int($('f-limit-chars').value, 0, 0, 1000000);
+        c.paste.showMeter = m === 'true' ? true : m === 'false' ? false : 'placement';
+        c.paste.citedCount = $('f-cited').checked;
+        c.reflectionQuestions = [$('f-q1').value, $('f-q2').value, $('f-q3').value].map(function (s) { return s.replace(/^\s+|\s+$/g, ''); }).filter(function (s) { return s; });
+        c.accommodation = { on: $('f-acc').checked, note: $('f-acc-note').value };
+        return c;
+      }
+      function validate(c) {
+        var ok = true;
+        $('err-stages').textContent = ''; $('err-q').textContent = '';
+        if (!c.title) { setStatus('Give the essay a title.', 'bad'); $('f-title').focus(); return false; }
+        if (!c.stages.draft.on && !c.stages.revise.on) { $('err-stages').textContent = 'Turn on Draft or Revise: students need somewhere to write the essay.'; ok = false; }
+        if (c.wordRange.max && c.wordRange.max < c.wordRange.min) { $('err-stages').textContent = 'The most words must be at least the fewest (or 0 for no maximum).'; ok = false; }
+        if (c.stages.reflect.on && !c.reflectionQuestions.length) { $('err-q').textContent = 'Add at least one question, or turn Reflect off.'; ok = false; }
+        if (!ok) setStatus('Fix the highlighted settings, then save.', 'bad');
+        return ok;
+      }
+      function handleSave() {
+        var c = gather();
+        if (!validate(c)) return;
+        if (mode !== 'live') { setStatus('Preview: settings look good, but they are not saved in preview. Open the editor from Canvas to save.', 'warn'); return; }
+        var b = $('btn-save'); b.disabled = true; b.textContent = 'Saving…'; setStatus('Saving…');
+        Zest.saveConfig(c).then(function (res) {
+          b.disabled = false; b.textContent = 'Save settings';
+          if (res && res.success) { base = c; hasOverride = true; setPill('override'); setStatus('Saved. Students get these settings the next time they open the activity; work they already started is kept.', 'ok'); }
+          else setStatus('Save failed: ' + ((res && res.error) || 'unknown error') + '. Try again.', 'bad');
+        }, function () { b.disabled = false; b.textContent = 'Save settings'; setStatus('Save failed (network). Try again.', 'bad'); });
+      }
+      var resetTimer = null;
+      function handleReset() {
+        var b = $('btn-reset');
+        if (!resetTimer) {
+          b.textContent = 'Click again to reset'; b.className = 'btn-reset armed';
+          setStatus('Click Reset again within 4 seconds to go back to the package default.', 'warn');
+          resetTimer = setTimeout(function () { resetTimer = null; b.textContent = 'Reset to default'; b.className = 'btn-reset'; }, 4000);
+          return;
+        }
+        clearTimeout(resetTimer); resetTimer = null; b.textContent = 'Reset to default'; b.className = 'btn-reset';
+        if (mode !== 'live') { show(defaults || DEFAULT_CONFIG, 'default'); setStatus('Preview: back to the default (nothing is saved in preview).', 'warn'); return; }
+        b.disabled = true; setStatus('Resetting…');
+        Zest.deleteConfig().then(function (res) {
+          b.disabled = false;
+          if (res && res.success) { hasOverride = false; show(defaults || DEFAULT_CONFIG, 'default'); setStatus('Reset. Students get the default from the package.', 'ok'); }
+          else setStatus('Reset failed: ' + ((res && res.error) || 'unknown error') + '.', 'bad');
+        }, function () { b.disabled = false; setStatus('Reset failed (network).', 'bad'); });
+      }
+      var delArmed = null;
+      $('sources').addEventListener('input', function (e) { var i = e.target.getAttribute('data-i'), k = e.target.getAttribute('data-k'); if (i !== null && k && sources[+i]) sources[+i][k] = e.target.value; });
+      $('sources').addEventListener('click', function (e) {
+        var d = e.target.getAttribute('data-del'); if (d === null) return;
+        if (delArmed !== d) { delArmed = d; e.target.textContent = 'Click again to remove'; e.target.className = 'ibtn del armed'; setTimeout(function () { if (delArmed === d) { delArmed = null; renderSources(); } }, 4000); return; }
+        delArmed = null; sources.splice(+d, 1); renderSources();
+      });
+      $('btn-addsrc').addEventListener('click', function () { if (sources.length >= MAX_SRC) return; sources.push({ title: 'Source ' + String.fromCharCode(65 + sources.length) + ': ', text: '' }); renderSources(); });
+      $('btn-save').addEventListener('click', handleSave);
+      $('btn-reset').addEventListener('click', handleReset);
+      function startLive() {
+        if (mode === 'live') return;
+        mode = 'live'; $('preview-banner').className = 'banner';
+        try { defaults = Zest.getAssessmentConfig(); } catch (e) { defaults = null; }
+        if (!defaults) defaults = DEFAULT_CONFIG;
+        setStatus('Loading…');
+        Zest.getConfig().then(function (res) {
+          if (res && res.success && res.config) { hasOverride = res.source !== 'default'; show(res.config, res.source); setStatus(hasOverride ? 'Loaded your saved settings.' : 'Showing the package default. Edit and save to customize.'); }
+          else { show(defaults, 'default'); setStatus('Showing the package default.'); }
+        }, function () { show(defaults, 'default'); setStatus('Could not load saved settings; showing the default.', 'bad'); });
+      }
+      function startPreview() {
+        if (mode) return;
+        mode = 'preview'; $('preview-banner').className = 'banner visible';
+        defaults = DEFAULT_CONFIG; show(DEFAULT_CONFIG, 'default');
+        setStatus('Preview: edit freely; settings are not saved.', 'warn');
+      }
+      Zest.onReady(function () { startLive(); });
+      setTimeout(function () { if (!mode && !Zest.isReady()) startPreview(); }, 1200);
+    })();
+  </script>
+</body>
+</html>

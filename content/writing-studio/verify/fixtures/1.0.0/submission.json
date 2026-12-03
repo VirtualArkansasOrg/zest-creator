@@ -1,0 +1,1056 @@
+{
+  "score": null,
+  "maxScore": 100,
+  "artifacts": {
+    "format": "writing-studio",
+    "formatVersion": 1,
+    "appVersion": "1.0.0",
+    "title": "Should high schools start later?",
+    "config": {
+      "version": 1,
+      "title": "Should high schools start later?",
+      "instructions": "Write an argument essay that answers the question: **Should high schools start later in the morning?**\n\nTake a clear position and support it with reasons and evidence. Use at least one of the sources below, and answer at least one argument from the other side.\n\n- Plan your ideas in Brainstorm and Outline.\n- Write your Draft, then improve it in Revise.\n- Finish with the Reflection questions.\n\nYour teacher grades the final essay with the class rubric.",
+      "timeGuidance": "Plan on about two class periods: one for planning and drafting, one for revising and reflecting.",
+      "sources": [
+        {
+          "title": "Source A: Teens and sleep",
+          "text": "Written for this activity from published health guidance.\n\nSleep experts recommend that teenagers get 8 to 10 hours of sleep each night. During puberty, the body's internal clock shifts later, so many teens do not feel sleepy until about 11 p.m. When the first bell rings early, many students get far less sleep than they need.\n\nIn 2014 the American Academy of Pediatrics recommended that middle and high schools start at 8:30 a.m. or later. Not getting enough sleep is linked to trouble paying attention, lower mood, and a higher risk of car crashes among teen drivers."
+        },
+        {
+          "title": "Source B: When a district changed its schedule",
+          "text": "Written for this activity from a published study.\n\nIn 2016, the public high schools in Seattle moved their start time from 7:50 a.m. to 8:45 a.m. Researchers who studied students before and after the change found that students slept about half an hour more on school nights. At one of the schools studied, first-period attendance and tardiness improved.\n\nChanging start times is not simple. Districts have to change bus routes, which can cost money. After-school sports, jobs, and family schedules can be affected, and some parents depend on older students to watch younger brothers and sisters after school."
+        }
+      ],
+      "stages": {
+        "brainstorm": {
+          "on": true,
+          "minNotes": 5,
+          "minWords": 15,
+          "minSourced": 0,
+          "minKinds": 0
+        },
+        "outline": {
+          "on": true,
+          "minWords": 20,
+          "minMainPoints": 2,
+          "requireStructure": false,
+          "requireCounter": false
+        },
+        "draft": {
+          "on": true,
+          "minWords": 150
+        },
+        "revise": {
+          "on": true,
+          "minChangedWords": 15
+        },
+        "reflect": {
+          "on": true,
+          "minWords": 8
+        }
+      },
+      "wordRange": {
+        "min": 200,
+        "max": 800
+      },
+      "paste": {
+        "mode": "limit",
+        "limitPercent": 10,
+        "limitChars": 0,
+        "showMeter": true,
+        "citedCount": true,
+        "modeFrom": "default",
+        "meterFrom": "default"
+      },
+      "categories": {
+        "preset": "argument",
+        "studentEdit": true
+      },
+      "reflectionQuestions": [
+        "What was hardest to write and why?",
+        "What did you change in revision, and why?"
+      ],
+      "accommodation": {
+        "on": false,
+        "note": ""
+      }
+    },
+    "settings": {
+      "pasteMode": "limit",
+      "pasteModeFrom": "default",
+      "showPasteMeter": true,
+      "limitPercent": 10,
+      "limitChars": 0,
+      "citedCount": true,
+      "accommodation": false,
+      "preset": "argument"
+    },
+    "fields": {
+      "th": "High schools should start at 8:30 or later because teens need more sleep to learn and stay safe.",
+      "dr": "Most students at my school are tired before first period even starts. The first bell rings at 7:30, so a lot of us wake up before six. High schools should start at 8:30 or later because teens need more sleep to learn and to stay safe.\n\nTeens need more sleep than most people think. According to Source A, teenagers need eight to ten hours of sleep each night, but their body clocks make it hard to fall asleep early. When school starts too early, students lose sleep every single day. Tired students have trouble paying attention and remembering what they learned.\n\nSome people say a later start would cause problems for buses, sports, and students with after school jobs. Those problems are real, but they can be solved. Districts can change bus routes, and practices can move a little later. Our health should matter more than a schedule.\n\nStarting later would help students do better in school and feel better too.",
+      "fi": "Most students at my school are tired before first period even starts. The first bell rings at 7:30, so a lot of us wake up before six. High schools should start at 8:30 or later because teens need more sleep to learn and to stay safe.\n\nTeens need more sleep than most people think. According to Source A, teenagers need eight to ten hours of sleep each night, but their body clocks make it hard to fall asleep early. When school starts too early, students lose sleep every single day. Tired students have trouble paying attention and remembering what they learned. Source B says that when one district started later, more students came to first period on time.\n\nSome people say a later start would cause problems for buses, sports, and students with after school jobs. Those problems are real, but they can be solved. Districts can change bus routes, and practices can move a little later. Our health should matter more than a schedule.\n\nStarting later would help students do better in school and feel better too. If we want students to learn, we have to let them wake up first. I hope our school board will vote for a later start next year.",
+      "r1": "The hardest part was the counterargument paragraph because I had to explain the other side fairly before saying why I disagree.",
+      "r2": "I added evidence from Source B about attendance and I made my conclusion stronger with a call to action.",
+      "r3": "",
+      "n1": "High schools should start at 8:30 or later",
+      "n2": "Teens need more sleep",
+      "n3": "Teens need 8 to 10 hours of sleep",
+      "n4": "Body clocks shift later during puberty",
+      "n5": "Better attendance and grades",
+      "n6": "First period attendance went up in Seattle",
+      "n7": "Buses and sports would be harder",
+      "n8": "Change bus routes, move practice later",
+      "m1a": "Dr. Kim, sleep researcher",
+      "m1b": "https://example.org/teen-sleep",
+      "o1": "High schools should start at 8:30 or later",
+      "o2": "Teens need more sleep",
+      "o3": "Teens need 8 to 10 hours of sleep",
+      "o4": "Body clocks shift later during puberty",
+      "o5": "Better attendance and grades",
+      "o6": "First period attendance went up in Seattle",
+      "o7": "Buses and sports would be harder",
+      "o8": "Change bus routes, move practice later"
+    },
+    "notes": [
+      {
+        "id": "n1",
+        "cat": "claim",
+        "src": null,
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n2",
+        "cat": "reason",
+        "src": null,
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n3",
+        "cat": "stat",
+        "src": "t0",
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n4",
+        "cat": "fact",
+        "src": "m1",
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n5",
+        "cat": "reason",
+        "src": null,
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n6",
+        "cat": "stat",
+        "src": "m1",
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n7",
+        "cat": "other",
+        "src": null,
+        "link": null,
+        "qm": null
+      },
+      {
+        "id": "n8",
+        "cat": "answer",
+        "src": null,
+        "link": null,
+        "qm": null
+      }
+    ],
+    "outline": [
+      {
+        "id": "o1",
+        "lv": 1,
+        "from": "n1",
+        "nw": false
+      },
+      {
+        "id": "o2",
+        "lv": 1,
+        "from": "n2",
+        "nw": false
+      },
+      {
+        "id": "o3",
+        "lv": 2,
+        "from": "n3",
+        "nw": false
+      },
+      {
+        "id": "o4",
+        "lv": 2,
+        "from": "n4",
+        "nw": false
+      },
+      {
+        "id": "o5",
+        "lv": 1,
+        "from": "n5",
+        "nw": false
+      },
+      {
+        "id": "o6",
+        "lv": 2,
+        "from": "n6",
+        "nw": false
+      },
+      {
+        "id": "o7",
+        "lv": 1,
+        "from": "n7",
+        "nw": false
+      },
+      {
+        "id": "o8",
+        "lv": 2,
+        "from": "n8",
+        "nw": false
+      }
+    ],
+    "kinds": [
+      {
+        "id": "hook",
+        "name": "Hook idea",
+        "role": "hook",
+        "color": "pink",
+        "hint": "A surprising fact, question or moment to open with.",
+        "icon": ""
+      },
+      {
+        "id": "claim",
+        "name": "My claim",
+        "role": "thesis",
+        "color": "red",
+        "hint": "Your main position, in one sentence.",
+        "icon": ""
+      },
+      {
+        "id": "reason",
+        "name": "Reason",
+        "role": "section",
+        "color": "green",
+        "hint": "A reason that supports your claim.",
+        "icon": ""
+      },
+      {
+        "id": "quote",
+        "name": "Interesting quote",
+        "role": "support",
+        "color": "blue",
+        "hint": "Exact words from a source; note who said it.",
+        "icon": "“",
+        "ask": "source"
+      },
+      {
+        "id": "stat",
+        "name": "Useful statistic",
+        "role": "support",
+        "color": "blue2",
+        "hint": "A number from a source: percent, amount, rate.",
+        "icon": "#",
+        "ask": "source"
+      },
+      {
+        "id": "example",
+        "name": "Example or story",
+        "role": "support",
+        "color": "blue3",
+        "hint": "A real example or short story that shows a reason.",
+        "icon": "▸"
+      },
+      {
+        "id": "fact",
+        "name": "Fact",
+        "role": "support",
+        "color": "blue4",
+        "hint": "A fact that backs up a reason.",
+        "icon": "✓"
+      },
+      {
+        "id": "insight",
+        "name": "Good insight",
+        "role": "detail",
+        "color": "teal",
+        "hint": "Your own thinking: why this matters or how the evidence proves the reason.",
+        "icon": "★"
+      },
+      {
+        "id": "other",
+        "name": "Other side",
+        "role": "counter",
+        "color": "orange",
+        "hint": "What someone who disagrees would say.",
+        "icon": ""
+      },
+      {
+        "id": "answer",
+        "name": "My answer to the other side",
+        "role": "rebuttal",
+        "color": "brown",
+        "hint": "Why the other side is wrong or missing something.",
+        "icon": ""
+      },
+      {
+        "id": "wrap",
+        "name": "Wrap-up idea",
+        "role": "conclusion",
+        "color": "purple",
+        "hint": "How you will end, and what readers should take away.",
+        "icon": ""
+      },
+      {
+        "id": "question",
+        "name": "Question to look up",
+        "role": "research",
+        "color": "yellow",
+        "hint": "Something you still need to find out.",
+        "icon": "?"
+      }
+    ],
+    "mySources": [
+      {
+        "id": "m1"
+      }
+    ],
+    "sources": [
+      {
+        "ref": "t0",
+        "label": "Source A",
+        "title": "Source A: Teens and sleep",
+        "teacher": true
+      },
+      {
+        "ref": "t1",
+        "label": "Source B",
+        "title": "Source B: When a district changed its schedule",
+        "teacher": true
+      },
+      {
+        "ref": "m1",
+        "label": "Dr. Kim, sleep researcher",
+        "title": "Dr. Kim, sleep researcher",
+        "where": "https://example.org/teen-sleep",
+        "teacher": false
+      }
+    ],
+    "boardView": "board",
+    "suggestUsed": 0,
+    "seeded": true,
+    "finalField": "fi",
+    "finalText": "Most students at my school are tired before first period even starts. The first bell rings at 7:30, so a lot of us wake up before six. High schools should start at 8:30 or later because teens need more sleep to learn and to stay safe.\n\nTeens need more sleep than most people think. According to Source A, teenagers need eight to ten hours of sleep each night, but their body clocks make it hard to fall asleep early. When school starts too early, students lose sleep every single day. Tired students have trouble paying attention and remembering what they learned. Source B says that when one district started later, more students came to first period on time.\n\nSome people say a later start would cause problems for buses, sports, and students with after school jobs. Those problems are real, but they can be solved. Districts can change bus routes, and practices can move a little later. Our health should matter more than a schedule.\n\nStarting later would help students do better in school and feel better too. If we want students to learn, we have to let them wake up first. I hope our school board will vote for a later start next year.",
+    "finalWords": 207,
+    "checks": [
+      {
+        "id": "brainstorm",
+        "label": "Brainstorm: at least 5 notes and 15 words",
+        "std": "W.5",
+        "pass": true,
+        "have": "8 notes, 50 words",
+        "hint": "Add sticky notes with your ideas: reasons, evidence, questions."
+      },
+      {
+        "id": "outline",
+        "label": "Outline: a thesis, 20 words, 2+ main points with something under them",
+        "std": "W.5",
+        "pass": true,
+        "have": "thesis, 69 words, 3 main points",
+        "hint": "Write your thesis, then indent details under your main points (Tab)."
+      },
+      {
+        "id": "draft",
+        "label": "Draft: at least 150 words",
+        "std": "W.5, W.10",
+        "pass": true,
+        "have": "163 words",
+        "hint": "Keep drafting: at least 150 words."
+      },
+      {
+        "id": "revise",
+        "label": "Revision: change at least 15 words",
+        "std": "W.5",
+        "pass": true,
+        "have": "44 words changed",
+        "hint": "Revise: change, add or cut at least 15 words of your draft."
+      },
+      {
+        "id": "reflect",
+        "label": "Reflection: answer every question (8 words or more)",
+        "std": "W.5",
+        "pass": true,
+        "have": "2 of 2 answered",
+        "hint": "Answer each question in a sentence or two."
+      },
+      {
+        "id": "words",
+        "label": "Final essay: 200–800 words",
+        "std": "W.10",
+        "pass": true,
+        "have": "207 words",
+        "hint": "Your final essay should be at most 800 words."
+      }
+    ],
+    "done": 6,
+    "total": 6,
+    "structure": [
+      {
+        "id": "no-conclusion",
+        "msg": "No “Wrap-up idea” note yet."
+      }
+    ],
+    "parts": [
+      {
+        "id": "thesis",
+        "label": "Claim/Thesis (thesis box)",
+        "ok": true
+      },
+      {
+        "id": "sections",
+        "label": "2+ reasons with evidence under them",
+        "ok": true,
+        "have": "2 of 2"
+      },
+      {
+        "id": "counter",
+        "label": "Counterargument",
+        "ok": true
+      },
+      {
+        "id": "conclusion",
+        "label": "Conclusion",
+        "ok": false
+      }
+    ],
+    "breakdown": {
+      "notes": 8,
+      "byKind": {
+        "My claim": 1,
+        "Reason": 2,
+        "Useful statistic": 2,
+        "Fact": 1,
+        "Other side": 1,
+        "My answer to the other side": 1
+      },
+      "byRole": {
+        "Claim/Thesis": {
+          "My claim": 1
+        },
+        "Reason": {
+          "Reason": 2
+        },
+        "Evidence": {
+          "Useful statistic": 2,
+          "Fact": 1
+        },
+        "Counterargument": {
+          "Other side": 1
+        },
+        "Rebuttal": {
+          "My answer to the other side": 1
+        }
+      }
+    },
+    "stats": {
+      "citedChars": 0,
+      "typedChars": 1828,
+      "backspaces": 31,
+      "pastedChars": 0,
+      "pastesOut": 0,
+      "pasteAttempts": 0,
+      "refusedChars": 0,
+      "movedChars": 0,
+      "moves": 0,
+      "quotedChars": 0,
+      "quotes": 0,
+      "insertedChars": 0,
+      "inserts": 0,
+      "dictChars": 0,
+      "fixes": 0,
+      "deletes": 0,
+      "undos": 0,
+      "sessions": 1,
+      "awayCount": 1,
+      "awayMs": 6003,
+      "activeMs": 188484,
+      "lastT": 187887,
+      "keys": 1859,
+      "typedBy": {
+        "n1": 42,
+        "n2": 21,
+        "n3": 33,
+        "n4": 38,
+        "n5": 28,
+        "n6": 42,
+        "n7": 32,
+        "n8": 38,
+        "m1a": 25,
+        "m1b": 30,
+        "th": 96,
+        "dr": 943,
+        "fi": 229,
+        "r1": 127,
+        "r2": 104
+      },
+      "pastes": [],
+      "attempts": [],
+      "pasteShare": 0,
+      "others": []
+    },
+    "flags": [],
+    "flagKinds": [],
+    "away": [
+      {
+        "t0": 78454,
+        "t1": 84457,
+        "ms": 6003
+      }
+    ],
+    "oral": [
+      {
+        "kind": "thesis",
+        "q": "Your thesis says “High schools should start at 8:30 or later because teens need more sleep to learn and stay safe”. In one or two sentences, how would you explain that to someone who hasn’t read your essay?",
+        "quote": "High schools should start at 8:30 or later because teens need more sleep to learn and stay safe"
+      },
+      {
+        "kind": "revision",
+        "q": "In revision you added “If we want students to learn, we have to let them wake up first. I hope our school…”. Why did you add it, and where did the idea come from?",
+        "quote": "If we want students to learn, we have to let them wake up first. I hope our school…"
+      },
+      {
+        "kind": "statistic",
+        "q": "Your statistic “Teens need 8 to 10 hours of sleep” (from Source A): where did it come from, and what does it show?",
+        "quote": "Teens need 8 to 10 hours of sleep"
+      },
+      {
+        "kind": "counter",
+        "q": "You planned to answer the other side: “Buses and sports would be harder”. How did you answer it in your essay?",
+        "quote": "Buses and sports would be harder"
+      },
+      {
+        "kind": "word",
+        "q": "Explain what you mean by “remembering” in your own words (“Tired students have trouble paying attention and remembering what they learned”).",
+        "quote": "remembering"
+      },
+      {
+        "kind": "evidence",
+        "q": "You wrote “The first bell rings at 7:30, so a lot of us wake up before six”. What made you choose that example, and where did it come from?",
+        "quote": "The first bell rings at 7:30, so a lot of us wake up before six"
+      }
+    ],
+    "disclosure": [
+      {
+        "h": "What is saved",
+        "p": [
+          "The timing of your keystrokes (when you type, pause and delete), so your teacher can replay how your essay was written.",
+          "Every paste and its size, and every time text arrives without typing (for example dictation or autocomplete). You can paste a little from outside (up to 10% of your writing). Every paste is saved, and a meter shows how much you have pasted.",
+          "When you leave this page and come back. Leaving is fine: look things up, take a break. It is only shown as part of the timeline.",
+          "All of your stages: brainstorm, outline, draft, revision and reflection."
+        ]
+      },
+      {
+        "h": "Why",
+        "p": [
+          "So your teacher can see your writing process, not just the final essay. Your teacher may ask you a few questions about your essay, like in a short conference."
+        ]
+      },
+      {
+        "h": "What it is not",
+        "p": [
+          "It is not an AI detector and it does not give you an “AI score”. It can’t tell what you were thinking or prove anything; it shows your teacher how the writing happened.",
+          "Nothing is sent anywhere except to your teacher through Canvas. Moving your own text between stages (copy and paste inside this activity) is fine and is not counted as pasting."
+        ]
+      }
+    ],
+    "ack": 1720,
+    "selfReport": false,
+    "log": [
+      {
+        "k": "s",
+        "t": 0,
+        "at": "2026-12-03T19:06:12.511Z"
+      },
+      {
+        "k": "ki",
+        "t": 0,
+        "cats": [
+          {
+            "id": "hook",
+            "name": "Hook idea",
+            "role": "hook",
+            "color": "pink",
+            "hint": "A surprising fact, question or moment to open with.",
+            "icon": ""
+          },
+          {
+            "id": "claim",
+            "name": "My claim",
+            "role": "thesis",
+            "color": "red",
+            "hint": "Your main position, in one sentence.",
+            "icon": ""
+          },
+          {
+            "id": "reason",
+            "name": "Reason",
+            "role": "section",
+            "color": "green",
+            "hint": "A reason that supports your claim.",
+            "icon": ""
+          },
+          {
+            "id": "quote",
+            "name": "Interesting quote",
+            "role": "support",
+            "color": "blue",
+            "hint": "Exact words from a source; note who said it.",
+            "icon": "“",
+            "ask": "source"
+          },
+          {
+            "id": "stat",
+            "name": "Useful statistic",
+            "role": "support",
+            "color": "blue2",
+            "hint": "A number from a source: percent, amount, rate.",
+            "icon": "#",
+            "ask": "source"
+          },
+          {
+            "id": "example",
+            "name": "Example or story",
+            "role": "support",
+            "color": "blue3",
+            "hint": "A real example or short story that shows a reason.",
+            "icon": "▸"
+          },
+          {
+            "id": "fact",
+            "name": "Fact",
+            "role": "support",
+            "color": "blue4",
+            "hint": "A fact that backs up a reason.",
+            "icon": "✓"
+          },
+          {
+            "id": "insight",
+            "name": "Good insight",
+            "role": "detail",
+            "color": "teal",
+            "hint": "Your own thinking: why this matters or how the evidence proves the reason.",
+            "icon": "★"
+          },
+          {
+            "id": "other",
+            "name": "Other side",
+            "role": "counter",
+            "color": "orange",
+            "hint": "What someone who disagrees would say.",
+            "icon": ""
+          },
+          {
+            "id": "answer",
+            "name": "My answer to the other side",
+            "role": "rebuttal",
+            "color": "brown",
+            "hint": "Why the other side is wrong or missing something.",
+            "icon": ""
+          },
+          {
+            "id": "wrap",
+            "name": "Wrap-up idea",
+            "role": "conclusion",
+            "color": "purple",
+            "hint": "How you will end, and what readers should take away.",
+            "icon": ""
+          },
+          {
+            "id": "question",
+            "name": "Question to look up",
+            "role": "research",
+            "color": "yellow",
+            "hint": "Something you still need to find out.",
+            "icon": "?"
+          }
+        ]
+      },
+      {
+        "k": "ack",
+        "t": 1720
+      },
+      {
+        "k": "na",
+        "id": "n1",
+        "at": 0,
+        "cat": null,
+        "t": 1809
+      },
+      {
+        "k": "r",
+        "f": "n1",
+        "t": 1832,
+        "p": 0,
+        "s": "High schools should start at 8:30 or later",
+        "g": "011111111111111111111111111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n2",
+        "at": 1,
+        "cat": null,
+        "t": 2214
+      },
+      {
+        "k": "r",
+        "f": "n2",
+        "t": 2234,
+        "p": 0,
+        "s": "Teens need more sleep",
+        "g": "011111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n3",
+        "at": 2,
+        "cat": null,
+        "t": 2432
+      },
+      {
+        "k": "r",
+        "f": "n3",
+        "t": 2454,
+        "p": 0,
+        "s": "Teens need 8 to 10 hours of sleep",
+        "g": "011111112111111111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n4",
+        "at": 3,
+        "cat": null,
+        "t": 2769
+      },
+      {
+        "k": "r",
+        "f": "n4",
+        "t": 2786,
+        "p": 0,
+        "s": "Body clocks shift later during puberty",
+        "g": "01111111111111121211111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n5",
+        "at": 4,
+        "cat": null,
+        "t": 3151
+      },
+      {
+        "k": "r",
+        "f": "n5",
+        "t": 3165,
+        "p": 0,
+        "s": "Better attendance and grades",
+        "g": "0111111111111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n6",
+        "at": 5,
+        "cat": null,
+        "t": 3437
+      },
+      {
+        "k": "r",
+        "f": "n6",
+        "t": 3453,
+        "p": 0,
+        "s": "First period attendance went up in Seattle",
+        "g": "011111111111111111111111111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n7",
+        "at": 6,
+        "cat": null,
+        "t": 3826
+      },
+      {
+        "k": "r",
+        "f": "n7",
+        "t": 3839,
+        "p": 0,
+        "s": "Buses and sports would be harder",
+        "g": "01111111111111111111111111111111"
+      },
+      {
+        "k": "na",
+        "id": "n8",
+        "at": 7,
+        "cat": null,
+        "t": 4102
+      },
+      {
+        "k": "r",
+        "f": "n8",
+        "t": 4114,
+        "p": 0,
+        "s": "Change bus routes, move practice later",
+        "g": "01111111111111111111111111111111111111"
+      },
+      {
+        "k": "nk",
+        "id": "n1",
+        "cat": "claim",
+        "t": 4449
+      },
+      {
+        "k": "nk",
+        "id": "n2",
+        "cat": "reason",
+        "t": 4473
+      },
+      {
+        "k": "nk",
+        "id": "n3",
+        "cat": "stat",
+        "t": 4642
+      },
+      {
+        "k": "ns",
+        "id": "n3",
+        "src": "t0",
+        "t": 4790
+      },
+      {
+        "k": "nk",
+        "id": "n4",
+        "cat": "fact",
+        "t": 4892
+      },
+      {
+        "k": "sa",
+        "id": "m1",
+        "t": 4993
+      },
+      {
+        "k": "ns",
+        "id": "n4",
+        "src": "m1",
+        "t": 4994
+      },
+      {
+        "k": "r",
+        "f": "m1a",
+        "t": 5023,
+        "p": 0,
+        "s": "Dr. Kim, sleep researcher",
+        "g": "0111111111111111111111111"
+      },
+      {
+        "k": "r",
+        "f": "m1b",
+        "t": 5229,
+        "p": 0,
+        "s": "https://example.org/teen-sleep",
+        "g": "011111111111111111111111111111"
+      },
+      {
+        "k": "nk",
+        "id": "n5",
+        "cat": "reason",
+        "t": 5546
+      },
+      {
+        "k": "nk",
+        "id": "n6",
+        "cat": "stat",
+        "t": 5657
+      },
+      {
+        "k": "ns",
+        "id": "n6",
+        "src": "m1",
+        "t": 5708
+      },
+      {
+        "k": "nk",
+        "id": "n7",
+        "cat": "other",
+        "t": 5789
+      },
+      {
+        "k": "nk",
+        "id": "n8",
+        "cat": "answer",
+        "t": 5874
+      },
+      {
+        "k": "ob",
+        "items": [
+          [
+            "o1",
+            "n1"
+          ],
+          [
+            "o2",
+            "n2"
+          ],
+          [
+            "o3",
+            "n3"
+          ],
+          [
+            "o4",
+            "n4"
+          ],
+          [
+            "o5",
+            "n5"
+          ],
+          [
+            "o6",
+            "n6"
+          ],
+          [
+            "o7",
+            "n7"
+          ],
+          [
+            "o8",
+            "n8"
+          ]
+        ],
+        "nw": false,
+        "t": 6008
+      },
+      {
+        "k": "g",
+        "t": 6017,
+        "to": "outline"
+      },
+      {
+        "k": "ol",
+        "id": "o3",
+        "lv": 2,
+        "t": 6081
+      },
+      {
+        "k": "ol",
+        "id": "o4",
+        "lv": 2,
+        "t": 6147
+      },
+      {
+        "k": "ol",
+        "id": "o6",
+        "lv": 2,
+        "t": 6198
+      },
+      {
+        "k": "ol",
+        "id": "o8",
+        "lv": 2,
+        "t": 6247
+      },
+      {
+        "k": "r",
+        "f": "th",
+        "t": 6315,
+        "p": 0,
+        "s": "High schools should start at 8:30 or later because teens need more sleep to learn and stay safe.",
+        "g": "011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "k": "g",
+        "t": 7130,
+        "to": "draft"
+      },
+      {
+        "k": "r",
+        "f": "dr",
+        "t": 7183,
+        "p": 0,
+        "s": "Most students at my school are tired before first period even starts. The first bell rings at 7:30, so a lot of us wake up before six. High schools should start at 8:30 or later because teem\bns need more sleep to learm\bn and to stay safe.\n\nTeem\bns need more slr\beep tham\bn most people think. According to Sourv\bce A, teenagers need eight to ten hourd\bs of sleep each night, but their body clocks make it hard to fak\bll asleep early. Whr\ben d\bschool starts too early, studr\bents lose sleep every d\bsingle day. Tired students have trouble paying attention and remembering what they learned.",
+        "g": "04462465233246535634~1t~16442244245625466432325456545536652543426M524524~6n~~66~44125333351222525225533~7s~66462424632646242~1s~644343224446525626543~6g~X4452~1t~35444324232342G6314552262652B12~6o~32253653443225232Ne52631254522325322443363363P9556533236534223364~64~00342~1q~e563463342325332Va2333335Re4~6e~63563264456442336~5x~Z422552254666v4552Sc52322455653336566252346445G62642344223Yh3~6j~45545433523666572344x346~6l~32626~6n~4564t53326432424654N6341563542~1s~d452445524243364~6g~543~1t~c466~1s~a34535552536444432663543323442Yg344524646U62252352343~1r~Of2323436662~62~63264235326634641455K366253525542256132524542~1v~323253622344552451452146235563543"
+      },
+      {
+        "k": "a",
+        "t": 78454
+      },
+      {
+        "k": "b",
+        "t": 84457,
+        "ms": 6003
+      },
+      {
+        "k": "r",
+        "f": "dr",
+        "t": 88462,
+        "p": 564,
+        "s": "\n\nSomr\be people say a later start would cause prov\bblems for by\buses, sports, and students with s\bag\bfter school jobs. Those prp\boblems are rr\beal, but they can be solved. Districts can change bus routes, and practices can move a littlr\be later. Our health should matr\bter more than a d\bschedule.\n\nStarr\bting later would hek\blp students do bettr\ber in schook\bl and feel better too.",
+        "g": "001422Ke65542435~71~653~6d~2z25265~6k~35646~69~44325v636343564Pb66625s33476Wg2525465645256~73~226464442664542453Vb5Gb4234C66223266364~6g~~66~56434F64~1q~b633643~1u~543I2Wh3452366442443~67~443352~61~464342~6r~~61~44356235462554352363~67~566~68~34426235266M6543152224462H3663~73~2233245~1y~c6422424~5x~4266L2462223354446~7g~423~1v~h623W526542446625~1q~935455343~68~004425~20~c2136235322265541544S93364535434416463633Pg51574645264Re166356525564256466546"
+      },
+      {
+        "k": "c",
+        "t": 157658,
+        "f": "fi",
+        "from": "dr"
+      },
+      {
+        "k": "g",
+        "t": 157658,
+        "to": "revise"
+      },
+      {
+        "k": "r",
+        "f": "fi",
+        "t": 157673,
+        "p": 564,
+        "s": " Sourcr\be B says that when one district starr\bted later, mot\bre students came to first period on time.",
+        "g": "0235333Ob263~68~54425255155534~6s~26426464554523522Li3226433366543Ra36~6k~5211224342655335656333455245342336422"
+      },
+      {
+        "k": "r",
+        "f": "fi",
+        "t": 172473,
+        "p": 1013,
+        "s": " Ig\bf we want students to learn, we have to let them wake up first. I hope our school board will vote for a later start nexr\bt year.",
+        "g": "0Z3Za6E64654621445354262542423546435335355622522O653222351y32664534~5u~67622634664N462234~1s~3362154344553463214646546665343464364Pa335544"
+      },
+      {
+        "k": "g",
+        "t": 185781,
+        "to": "reflect"
+      },
+      {
+        "k": "r",
+        "f": "r1",
+        "t": 185836,
+        "p": 0,
+        "s": "The hardest part was the counterargument paragraph because I had to explain the other side fairly before saying why I disagree.",
+        "g": "0111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "k": "r",
+        "f": "r2",
+        "t": 186857,
+        "p": 0,
+        "s": "I added evidence from Source B about attendance and I made my conclusion stronger with a call to action.",
+        "g": "01111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+      }
+    ],
+    "submittedAt": "2026-12-03T19:09:23.102Z"
+  },
+  "comment": "Writing Studio: 6 of 6 checklist items done, 207 words"
+}

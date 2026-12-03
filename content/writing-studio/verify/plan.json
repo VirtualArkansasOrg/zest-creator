@@ -1,0 +1,402 @@
+{
+  "$comment": "Verification plan for Writing Studio (see skills/verification and DESIGN.md). Written with DESIGN.md before the code. Teacher-graded: no score; the checklist is completion only. Outside pastes are simulated with paste/drop events that carry clipboard data (headless cannot use another app's clipboard). Leaving the page is simulated with visibilitychange + blur.",
+  "viewports": [
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      680
+    ]
+  ],
+  "preview": {
+    "banner": "#preview-banner"
+  },
+  "ready": "#stepper",
+  "parameterSets": [
+    {
+      "name": "defaults",
+      "params": null,
+      "expectText": [
+        "Should high schools start later?",
+        "limit 10%"
+      ]
+    },
+    {
+      "name": "block",
+      "params": {
+        "pasteMode": "block"
+      },
+      "script": "paths/check-block.js"
+    },
+    {
+      "name": "allow-no-meter",
+      "params": {
+        "pasteMode": "allow",
+        "showPasteMeter": false
+      },
+      "script": "paths/check-no-meter.js"
+    }
+  ],
+  "paths": [
+    {
+      "name": "genuine",
+      "script": "paths/genuine.js",
+      "expect": {
+        "checklistFailing": [],
+        "artifacts": {
+          "format": "writing-studio",
+          "formatVersion": 1,
+          "flagKinds": [],
+          "stats.pastedChars": 0,
+          "stats.pasteAttempts": 0
+        }
+      }
+    },
+    {
+      "name": "board",
+      "script": "paths/board.js",
+      "viewports": "first",
+      "expect": {
+        "artifacts": {
+          "mySources.0.id": "m1",
+          "notes.3.cat": "answer",
+          "kinds.2.name": "Health <b>reason</b>",
+          "kinds.2.color": "pink"
+        }
+      }
+    },
+    {
+      "name": "outline-moves",
+      "script": "paths/outline-moves.js",
+      "viewports": "first"
+    },
+    {
+      "name": "suggest",
+      "script": "paths/suggest.js",
+      "viewports": "first",
+      "expect": {
+        "artifacts": {
+          "suggestUsed": 1,
+          "parts.1.ok": true
+        }
+      }
+    },
+    {
+      "name": "suggest-cancel",
+      "script": "paths/suggest.js",
+      "viewports": "first",
+      "options": {
+        "cancel": true
+      },
+      "expect": {
+        "artifacts": {
+          "suggestUsed": 0
+        }
+      }
+    },
+    {
+      "name": "structure",
+      "script": "paths/structure.js",
+      "viewports": "first",
+      "expect": {
+        "artifacts": {
+          "structure.0.id": "no-support-2"
+        }
+      }
+    },
+    {
+      "name": "presets",
+      "script": "paths/presets.js",
+      "viewports": "first"
+    },
+    {
+      "name": "transcriber",
+      "script": "paths/transcriber.js",
+      "viewports": "first",
+      "expect": {
+        "artifacts": {
+          "flagKinds": [
+            "away-burst"
+          ],
+          "stats.pastedChars": 0
+        }
+      }
+    },
+    {
+      "name": "paste-block",
+      "script": "paths/paste-block.js",
+      "viewports": "first",
+      "params": {
+        "pasteMode": "block"
+      },
+      "expect": {
+        "artifacts": {
+          "settings.pasteMode": "block",
+          "stats.pastedChars": 0,
+          "stats.pastesOut": 0,
+          "stats.pasteAttempts": 3
+        }
+      }
+    },
+    {
+      "name": "paste-limit",
+      "script": "paths/paste-limit.js",
+      "viewports": "first",
+      "expect": {
+        "artifacts": {
+          "settings.pasteMode": "limit",
+          "stats.pastedChars": 25,
+          "stats.pastesOut": 1,
+          "stats.pasteAttempts": 1,
+          "stats.moves": 1
+        }
+      }
+    },
+    {
+      "name": "paste-allow",
+      "script": "paths/paste-allow.js",
+      "viewports": "first",
+      "params": {
+        "pasteMode": "allow"
+      },
+      "expect": {
+        "artifacts": {
+          "settings.pasteMode": "allow",
+          "stats.pastedChars": 400,
+          "stats.pastesOut": 1,
+          "flagKinds": [
+            "big-insert",
+            "early-final"
+          ]
+        }
+      }
+    },
+    {
+      "name": "long-session",
+      "script": "paths/long-session.js",
+      "viewports": "first"
+    }
+  ],
+  "singleFaults": [
+    {
+      "name": "no-brainstorm",
+      "script": "paths/genuine.js",
+      "options": {
+        "fast": true,
+        "fault": "brainstorm"
+      },
+      "expect": {
+        "checklistFailing": [
+          "brainstorm"
+        ]
+      }
+    },
+    {
+      "name": "no-reflection",
+      "script": "paths/genuine.js",
+      "options": {
+        "fast": true,
+        "fault": "reflect"
+      },
+      "expect": {
+        "checklistFailing": [
+          "reflect"
+        ]
+      }
+    },
+    {
+      "name": "short-final",
+      "script": "paths/genuine.js",
+      "options": {
+        "fast": true,
+        "fault": "words"
+      },
+      "expect": {
+        "checklistFailing": [
+          "words"
+        ]
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "whats-recorded",
+      "path": "genuine",
+      "at": "recorded",
+      "what": "the What's recorded panel a student sees before starting"
+    },
+    {
+      "name": "kind-menu",
+      "path": "genuine",
+      "at": "kind-menu",
+      "what": "the kind menu with one-line hints"
+    },
+    {
+      "name": "source-menu",
+      "path": "genuine",
+      "at": "source-menu",
+      "what": "the source popover (Which source?)"
+    },
+    {
+      "name": "brainstorm-notes",
+      "path": "genuine",
+      "at": "brainstorm",
+      "what": "eight sticky notes with kinds and source chips at 1366x768"
+    },
+    {
+      "name": "outline",
+      "path": "genuine",
+      "at": "outline"
+    },
+    {
+      "name": "mid-draft-meter",
+      "path": "genuine",
+      "at": "mid-draft",
+      "what": "student mid-draft with the outline panel, word goal and paste meter"
+    },
+    {
+      "name": "revise",
+      "path": "genuine",
+      "at": "revise"
+    },
+    {
+      "name": "reflect",
+      "path": "genuine",
+      "at": "reflect"
+    },
+    {
+      "name": "confirm-checklist",
+      "path": "genuine",
+      "at": "confirm",
+      "what": "first Submit click: the completion checklist"
+    },
+    {
+      "name": "submitted",
+      "path": "genuine",
+      "at": "submitted"
+    },
+    {
+      "name": "board-sources",
+      "path": "board",
+      "at": "sourced",
+      "what": "notes with kinds, a teacher source, my source reused, quote marker"
+    },
+    {
+      "name": "brainstorm-grouped",
+      "path": "board",
+      "at": "grouped",
+      "what": "Group by kind: columns per kind"
+    },
+    {
+      "name": "outline-moves",
+      "path": "outline-moves",
+      "at": "moved",
+      "what": "outline after drag, keys and buttons"
+    },
+    {
+      "name": "suggest-board",
+      "path": "suggest",
+      "at": "board-full"
+    },
+    {
+      "name": "outline-suggest-preview",
+      "path": "suggest",
+      "at": "preview",
+      "what": "Suggest an order: the preview"
+    },
+    {
+      "name": "outline-nested",
+      "path": "suggest",
+      "at": "accepted",
+      "what": "the accepted outline, 3 levels"
+    },
+    {
+      "name": "structure-check",
+      "path": "structure",
+      "at": "structure",
+      "what": "the structure check: Reason 2 has no evidence yet"
+    },
+    {
+      "name": "paste-refused-block",
+      "path": "paste-block",
+      "at": "refused"
+    },
+    {
+      "name": "paste-limit-meter",
+      "path": "paste-limit",
+      "at": "pasted",
+      "what": "an accepted small paste and the meter"
+    },
+    {
+      "name": "paste-refused-limit",
+      "path": "paste-limit",
+      "at": "refused"
+    },
+    {
+      "name": "paste-allow",
+      "path": "paste-allow",
+      "at": "pasted"
+    },
+    {
+      "name": "transcriber",
+      "path": "transcriber",
+      "at": "burst"
+    }
+  ],
+  "review": {
+    "banner": "#preview-banner",
+    "sampleText": [
+      "Avery Student",
+      "Worth a conversation",
+      "Back after",
+      "Sources used"
+    ],
+    "expectText": [
+      "Jordan Learner",
+      "Teens need more sleep",
+      "Draft"
+    ],
+    "script": "paths/review.js"
+  },
+  "fullscreen": {
+    "button": "#btn-fs",
+    "note": "#fs-note",
+    "fill": "#app"
+  },
+  "restore": {
+    "probe": [
+      "#words",
+      "#stage-name"
+    ],
+    "quietMs": 1500
+  },
+  "editor": {
+    "ready": "#f-title",
+    "script": "paths/editor.js"
+  },
+  "fixtures": {
+    "midAt": "mid-draft"
+  },
+  "upgrade": {
+    "script": "paths/upgrade.js",
+    "expect": {
+      "mid": {
+        "checklistFailing": []
+      },
+      "complete": {
+        "checklistFailing": []
+      }
+    }
+  },
+  "limits": {
+    "payloadBytes": 600000,
+    "stateBytes": 600000
+  },
+  "chromeKeys": [
+    "Ctrl+Z",
+    "Ctrl+Y",
+    "Ctrl+Shift+Z"
+  ]
+}
